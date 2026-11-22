@@ -21,7 +21,7 @@ ENV VITE_API_URL=$VITE_API_URL
 ENV VITE_WEB_URL=$VITE_WEB_URL
 RUN npm run build --workspace apps/admin
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.30.7-alpine AS runtime
 COPY apps/admin/nginx.conf /etc/nginx/conf.d/default.conf
 # Built with base '/admin/', so its own asset URLs are absolute paths under
 # /admin/ — but this container is proxied at its root by the host nginx
