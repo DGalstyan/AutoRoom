@@ -95,6 +95,17 @@ export function CarGallery({
     }
   }
 
+  // Keep the thumbnail of the current image in view when the arrows (or keys) move past the visible strip.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumb = strip?.children[activeIndex] as HTMLElement | undefined;
+    if (!strip || !thumb) return;
+    const left = thumb.offsetLeft - strip.offsetLeft;
+    if (left < strip.scrollLeft || left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollTo({ left: left - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: 'smooth' });
+    }
+  }, [activeIndex, selectedAlbum]);
+
   function scrollStripRight() {
     stripRef.current?.scrollBy({ left: 166, behavior: 'smooth' });
   }
@@ -144,6 +155,27 @@ export function CarGallery({
             className="h-full w-full bg-gradient-to-br from-ink via-surface to-muted/60"
             aria-hidden="true"
           />
+        )}
+
+        {albumImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => step(-1)}
+              aria-label={t.previous}
+              className="absolute left-3 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow-card transition-colors duration-standard hover:bg-white lg:left-4 lg:size-12"
+            >
+              <ChevronGlyph direction="left" />
+            </button>
+            <button
+              type="button"
+              onClick={() => step(1)}
+              aria-label={t.next}
+              className="absolute right-3 top-1/2 z-10 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-neutral-800 shadow-card transition-colors duration-standard hover:bg-white lg:right-4 lg:size-12"
+            >
+              <ChevronGlyph direction="right" />
+            </button>
+          </>
         )}
       </div>
 
@@ -228,6 +260,20 @@ export function CarGallery({
         )}
       </div>
     </div>
+  );
+}
+
+function ChevronGlyph({ direction }: { direction: 'left' | 'right' }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d={direction === 'left' ? 'M10 4L6 8l4 4' : 'M6 4l4 4-4 4'}
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

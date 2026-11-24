@@ -26,11 +26,31 @@ const IMAGES = [
 ];
 
 describe('CarGallery', () => {
-  it('has no previous/next buttons or counter over the photo (the design has none)', () => {
+  it('shows previous/next arrows over the photo (no counter) when the album has several photos', () => {
     renderWithLocale(<CarGallery images={IMAGES} alt="Li Auto L9" />);
+    expect(screen.getByRole('button', { name: t.next })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.previous })).toBeTruthy();
+    expect(screen.queryByText('1 / 3')).toBeNull();
+  });
+
+  it('has no arrows when the album holds a single photo', () => {
+    renderWithLocale(<CarGallery images={[image('e1', 'EXTERIOR')]} alt="Honda CR-V" />);
     expect(screen.queryByRole('button', { name: t.next })).toBeNull();
     expect(screen.queryByRole('button', { name: t.previous })).toBeNull();
-    expect(screen.queryByText('1 / 3')).toBeNull();
+  });
+
+  it('the arrows move to the next/previous photo and wrap around', () => {
+    renderWithLocale(<CarGallery images={IMAGES} alt="Li Auto L9" />);
+    const current = () =>
+      Array.from(document.querySelectorAll('button[aria-current]')).map((b) =>
+        Array.from(b.parentElement!.children).indexOf(b),
+      )[0];
+    expect(current()).toBe(0);
+    fireEvent.click(screen.getByRole('button', { name: t.next }));
+    expect(current()).toBe(1);
+    fireEvent.click(screen.getByRole('button', { name: t.previous }));
+    fireEvent.click(screen.getByRole('button', { name: t.previous }));
+    expect(current()).toBe(2); // wrapped from the first photo to the last of the 3 exterior ones
   });
 
   it('always renders all four tabs', () => {
