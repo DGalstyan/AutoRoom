@@ -101,8 +101,14 @@ export function CarGallery({
     const thumb = strip?.children[activeIndex] as HTMLElement | undefined;
     if (!strip || !thumb) return;
     const left = thumb.offsetLeft - strip.offsetLeft;
-    if (left < strip.scrollLeft || left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth) {
-      strip.scrollTo({ left: left - (strip.clientWidth - thumb.offsetWidth) / 2, behavior: 'smooth' });
+    if (
+      left < strip.scrollLeft ||
+      left + thumb.offsetWidth > strip.scrollLeft + strip.clientWidth
+    ) {
+      strip.scrollTo({
+        left: left - (strip.clientWidth - thumb.offsetWidth) / 2,
+        behavior: 'smooth',
+      });
     }
   }, [activeIndex, selectedAlbum]);
 
