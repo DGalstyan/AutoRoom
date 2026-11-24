@@ -480,8 +480,8 @@ const SETTINGS: { key: string; group: SettingGroup; value: unknown }[] = [
       minDownPaymentRatio: 0.1,
       maxDownPaymentRatio: 0.7,
       defaultDownPaymentRatio: 0.2,
-      // TODO(client): confirm the rate to quote at, or wire a daily source.
-      usdToAmd: 390,
+      // 1 USD = 360 AMD. Editable in admin: Settings → Finance → "USD → AMD rate".
+      usdToAmd: 360,
       disclaimer:
         'Տոկոսադրույքի մեջ ներառված է ԿԱՍԿՈ ապահովագրությունը։ Հաշվարկը մոտավոր է և վերջնական չէ։',
     },

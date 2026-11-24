@@ -27,7 +27,7 @@ const FINANCE_CALCULATOR_DEFAULTS: FinanceCalculator = {
   minDownPaymentRatio: 0.1,
   maxDownPaymentRatio: 0.7,
   defaultDownPaymentRatio: 0.2,
-  usdToAmd: 390,
+  usdToAmd: 360,
   disclaimer: null,
 };
 
