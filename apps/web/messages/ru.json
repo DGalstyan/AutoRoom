@@ -2059,8 +2059,17 @@
     },
     "heading": "Блог",
     "empty": "Статей пока нет.",
-    "read": "Читать",
-    "back": "Все статьи"
+    "readMore": "Читать далее",
+    "category": "Категория",
+    "publicationDate": "Дата публикации",
+    "dateTemplate": "{day} {month} {year}",
+    "readingTime": "Время чтения",
+    "minutes": "{n} мин",
+    "author": "Автор",
+    "contents": "Содержание",
+    "introduction": "Введение",
+    "similar": "Похожие новости",
+    "readFull": "Читать статью полностью"
   },
   "faqPage": {
     "meta": {

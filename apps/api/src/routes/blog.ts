@@ -39,6 +39,12 @@ const excerptSchema = z
   .default(null)
   .transform((value) => (value && (value.hy || value.ru || value.en) ? value : null));
 
+const categorySchema = z
+  .object({ hy: optionalLocaleText(60), ru: optionalLocaleText(60), en: optionalLocaleText(60) })
+  .nullable()
+  .default(null)
+  .transform((value) => (value && (value.hy || value.ru || value.en) ? value : null));
+
 const bodySchema = z.object({
   hy: optionalLocaleText(20000),
   ru: optionalLocaleText(20000),
@@ -57,6 +63,11 @@ const postBodySchema = z
     title: titleSchema,
     excerpt: excerptSchema,
     body: bodySchema,
+    category: categorySchema,
+    authorName: z
+      .union([z.string().trim().max(80), z.null()])
+      .optional()
+      .transform((value) => value || null),
     // Optional: the admin sends `null` (or nothing) when there is no cover image.
     coverUrl: z
       .union([z.string().url('Enter a full image link').max(2048), z.literal(''), z.null()])
@@ -232,6 +243,8 @@ function toWriteData(body: z.infer<typeof postBodySchema>, previous: Date | null
     excerpt: body.excerpt ?? Prisma.DbNull,
     body: body.body,
     coverUrl: body.coverUrl,
+    category: body.category ?? Prisma.DbNull,
+    authorName: body.authorName,
     publishedAt: body.published ? (previous ?? new Date()) : null,
   };
 }
@@ -244,6 +257,8 @@ function serializePost(post: Prisma.BlogPostGetPayload<object>) {
     excerpt: post.excerpt as LocalizedText | null,
     body: post.body as LocalizedText,
     coverUrl: post.coverUrl,
+    category: post.category as LocalizedText | null,
+    authorName: post.authorName,
     publishedAt: post.publishedAt?.toISOString() ?? null,
     createdAt: post.createdAt.toISOString(),
     updatedAt: post.updatedAt.toISOString(),

@@ -2056,8 +2056,17 @@
     },
     "heading": "Blog",
     "empty": "No articles yet.",
-    "read": "Read",
-    "back": "All articles"
+    "readMore": "Read more",
+    "category": "Category",
+    "publicationDate": "Publication Date",
+    "dateTemplate": "{month} {day}, {year}",
+    "readingTime": "Reading Time",
+    "minutes": "{n} min",
+    "author": "Author Name",
+    "contents": "Table of Contents",
+    "introduction": "Introduction",
+    "similar": "Similar News",
+    "readFull": "Read Full Article"
   },
   "faqPage": {
     "meta": {

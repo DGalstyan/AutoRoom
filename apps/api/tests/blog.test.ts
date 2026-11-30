@@ -36,6 +36,26 @@ describe('blog', () => {
     );
   });
 
+  it('stores the optional category and author, and clears them when left out', async () => {
+    const { token } = await createUser('super_admin');
+    const created = await agent()
+      .post('/blog')
+      .set(auth(token))
+      .send(post({ published: true, category: { hy: 'Ներմուծում' }, authorName: 'AutoRoom' }));
+    expect(created.status).toBe(201);
+    const shown = (await agent().get('/public/blog/how-to-import-a-car')).body;
+    expect(shown.category.hy).toBe('Ներմուծում');
+    expect(shown.authorName).toBe('AutoRoom');
+
+    const cleared = await agent()
+      .put(`/blog/${created.body.id}`)
+      .set(auth(token))
+      .send(post({ published: true, category: { hy: '' }, authorName: '' }));
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.category).toBeNull();
+    expect(cleared.body.authorName).toBeNull();
+  });
+
   it('cannot be published without Armenian text', async () => {
     const { token } = await createUser('super_admin');
     const noBody = await agent()

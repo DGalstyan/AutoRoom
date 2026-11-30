@@ -846,9 +846,11 @@ export interface BlogPost {
   slug: string;
   title: LocalizedText;
   excerpt: LocalizedText | null;
-  /** Plain text — paragraphs separated by a blank line. */
+  /** Plain text — paragraphs separated by a blank line; a line starting `## ` is a section heading. */
   body: LocalizedText;
   coverUrl: string | null;
+  category: LocalizedText | null;
+  authorName: string | null;
   /** Null means draft — the public endpoints do not return it. */
   publishedAt: string | null;
   createdAt: string;
@@ -861,6 +863,8 @@ export interface BlogPostInput {
   excerpt?: LocalizedText | null;
   body: LocalizedText;
   coverUrl?: string | null;
+  category?: LocalizedText | null;
+  authorName?: string | null;
   published: boolean;
 }
 

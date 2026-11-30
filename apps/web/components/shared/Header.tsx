@@ -67,7 +67,8 @@ export function Header({ logo = null }: HeaderProps = {}) {
     pathname === '/faq' ||
     pathname === '/privacy' ||
     pathname === '/terms' ||
-    (pathname?.startsWith('/blog') ?? false);
+    // The article pages open on their cover photo, so only the list is light.
+    pathname === '/blog';
   const [drawerOpen, setDrawerOpen] = useState(false);
   const drawerId = useId();
   const drawerRef = useRef<HTMLDivElement>(null);

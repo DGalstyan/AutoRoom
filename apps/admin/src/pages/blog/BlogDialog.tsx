@@ -52,6 +52,12 @@ const schema = z
       ru: z.string().trim().max(20000),
       en: z.string().trim().max(20000),
     }),
+    category: z.object({
+      hy: z.string().trim().max(60),
+      ru: z.string().trim().max(60),
+      en: z.string().trim().max(60),
+    }),
+    authorName: z.string().trim().max(80),
     coverUrl: z.string(),
     published: z.boolean(),
   })
@@ -92,6 +98,12 @@ export function BlogDialog({
         en: post?.excerpt?.en ?? '',
       },
       body: { hy: post?.body.hy ?? '', ru: post?.body.ru ?? '', en: post?.body.en ?? '' },
+      category: {
+        hy: post?.category?.hy ?? '',
+        ru: post?.category?.ru ?? '',
+        en: post?.category?.en ?? '',
+      },
+      authorName: post?.authorName ?? '',
       coverUrl: post?.coverUrl ?? '',
       published: Boolean(post?.publishedAt),
     }),
@@ -114,11 +126,18 @@ export function BlogDialog({
         ru: clean(parsed.excerpt.ru),
         en: clean(parsed.excerpt.en),
       };
+      const category = {
+        hy: clean(parsed.category.hy),
+        ru: clean(parsed.category.ru),
+        en: clean(parsed.category.en),
+      };
       const body = {
         slug: parsed.slug,
         title: { hy: parsed.title.hy, ru: clean(parsed.title.ru), en: clean(parsed.title.en) },
         excerpt: excerpt.hy || excerpt.ru || excerpt.en ? excerpt : null,
         body: { hy: clean(parsed.body.hy), ru: clean(parsed.body.ru), en: clean(parsed.body.en) },
+        category: category.hy || category.ru || category.en ? category : null,
+        authorName: parsed.authorName || null,
         coverUrl: parsed.coverUrl || null,
         published: parsed.published,
       };
@@ -193,8 +212,29 @@ export function BlogDialog({
               fullWidth
               error={Boolean(errors[`body.${language}`])}
               helperText={
-                errors[`body.${language}`] ?? 'Plain text. Leave a blank line between paragraphs.'
+                errors[`body.${language}`] ??
+                'Plain text. Leave a blank line between paragraphs. Start a line with "## " to make a section heading (it also appears in the table of contents).'
               }
+            />
+
+            <TextField
+              label="Category"
+              value={values.category[language]}
+              onChange={(event) =>
+                setValue('category', { ...values.category, [language]: event.target.value })
+              }
+              fullWidth
+              error={Boolean(errors[`category.${language}`])}
+              helperText={errors[`category.${language}`] ?? 'Short topic label. Optional.'}
+            />
+
+            <TextField
+              label="Author name"
+              value={values.authorName}
+              onChange={(event) => setValue('authorName', event.target.value)}
+              fullWidth
+              error={Boolean(errors.authorName)}
+              helperText={errors.authorName ?? 'Optional. The same in every language.'}
             />
 
             <TextField

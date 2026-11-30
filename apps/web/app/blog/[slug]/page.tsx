@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getBlogPost } from '@/lib/blog';
+import { ArticleBody } from '@/components/blog/ArticleBody';
+import { BlogCard } from '@/components/blog/BlogCard';
+import { getBlogPost, listBlogPosts } from '@/lib/blog';
+import { formatLongDate } from '@/lib/dateFormat';
 import { getLocale, getServerMessages } from '@/lib/i18n';
+import { interpolate } from '@/lib/messages';
 
 export async function generateMetadata({
   params,
@@ -16,52 +19,99 @@ export async function generateMetadata({
   return { title: `${post.title} — AutoRoom`, description: post.excerpt || undefined };
 }
 
-/** `/blog/[slug]` — one article: a 760px reading column under the title and cover. */
+/**
+ * `/blog/[slug]` — Figma "Blog inner" (518:4464): the cover with the title over its darkened foot,
+ * the text beside its details and contents, then up to four similar articles.
+ */
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const locale = await getLocale();
-  const [post, { messages }] = await Promise.all([getBlogPost(slug, locale), getServerMessages()]);
+  const [post, all, { messages }] = await Promise.all([
+    getBlogPost(slug, locale),
+    listBlogPosts(locale),
+    getServerMessages(),
+  ]);
   if (!post) notFound();
   const t = messages.blog;
+  const months = messages.partners.bookingPopup.calendar.months;
+
+  const others = all.filter((other) => other.slug !== post.slug);
+  // Same topic first, then the newest of the rest.
+  const sameTopic = (other: (typeof others)[number]) =>
+    Boolean(post.category) && other.category === post.category;
+  const similar = [
+    ...others.filter(sameTopic),
+    ...others.filter((other) => !sameTopic(other)),
+  ].slice(0, 4);
+
+  const details = [
+    {
+      label: t.publicationDate,
+      value: formatLongDate(post.publishedAt, months, t.dateTemplate),
+    },
+    { label: t.category, value: post.category },
+    { label: t.readingTime, value: interpolate(t.minutes, { n: String(post.readingMinutes) }) },
+    { label: t.author, value: post.authorName },
+  ].filter((detail) => detail.value);
 
   return (
-    <div className="bg-surface-light">
-      <article className="mx-auto max-w-page px-4 pb-16 pt-32 sm:px-6 sm:pt-[185px] lg:px-12 lg:pb-[150px]">
-        <Link
-          href="/blog"
-          className="inline-flex min-h-11 items-center text-[14px] font-medium text-ink underline underline-offset-4 hover:text-accent-600"
-        >
-          ← {t.back}
-        </Link>
-        <h1 className="type-h2 mt-4 text-ink">{post.title}</h1>
-        {post.publishedAt && (
-          <time dateTime={post.publishedAt} className="mt-3 block text-[14px] text-neutral-700">
-            {new Date(post.publishedAt).toLocaleDateString(
-              locale === 'hy' ? 'hy-AM' : locale === 'ru' ? 'ru-RU' : 'en-GB',
-              { dateStyle: 'long' },
-            )}
-          </time>
-        )}
-
-        {post.coverUrl && (
-          <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-[32px] bg-neutral-100 lg:mt-12">
+    <div className="bg-white">
+      <article>
+        <header className="relative flex min-h-[360px] items-end justify-center bg-ink sm:min-h-[440px] lg:min-h-[535px]">
+          {post.coverUrl && (
             <Image
               src={post.coverUrl}
               alt=""
               fill
               priority
-              sizes="(min-width: 1344px) 1344px, 100vw"
+              sizes="100vw"
               className="object-cover"
             />
-          </div>
-        )}
+          )}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(20,20,20,0),rgba(20,20,20,0.88)_75.5%,#141414)]"
+          />
+          <h1 className="type-h2 relative max-w-page px-4 pb-10 pt-32 text-center text-white [overflow-wrap:anywhere] sm:px-6 lg:px-12 lg:pb-[43px]">
+            {post.title}
+          </h1>
+        </header>
 
-        <div className="mx-auto mt-8 flex max-w-[760px] flex-col gap-6 text-[18px] leading-[30px] text-neutral-800 lg:mt-12 [&>p]:[overflow-wrap:anywhere]">
-          {post.paragraphs.map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
-        </div>
+        <ArticleBody
+          sections={post.sections}
+          labels={{ contents: t.contents, introduction: t.introduction, readFull: t.readFull }}
+          details={
+            <dl className="grid grid-cols-2 gap-5 text-[14px] leading-[18px]">
+              {details.map((detail) => (
+                <div key={detail.label} className="flex flex-col gap-1.5">
+                  <dt className="font-medium text-neutral-800">{detail.label}</dt>
+                  <dd className="text-neutral-700 [overflow-wrap:anywhere]">{detail.value}</dd>
+                </div>
+              ))}
+            </dl>
+          }
+        />
       </article>
+
+      {similar.length > 0 && (
+        <section aria-labelledby="similar-news" className="bg-neutral-50">
+          <div className="mx-auto max-w-page px-4 py-14 sm:px-6 lg:px-12 lg:py-[150px]">
+            <h2
+              id="similar-news"
+              className="stretch-90 text-center text-[28px] font-bold leading-10 text-ink lg:text-[36px] lg:leading-[48px]"
+            >
+              {t.similar}
+            </h2>
+            <ul className="mt-9 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+              {similar.map((other) => (
+                <li key={other.id}>
+                  <BlogCard post={other} heading="h3" />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -764,6 +764,10 @@ model BlogPost {
 
   coverUrl String?
 
+  /// Per-language topic label shown beside the article, e.g. «Ներմուծում».
+  category   Json?
+  authorName String?
+
   /// Null while a draft. Kept at the original publish moment across edits.
   publishedAt DateTime?
 

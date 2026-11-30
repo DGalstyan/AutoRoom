@@ -2056,8 +2056,17 @@
     },
     "heading": "Բլոգ",
     "empty": "Հոդվածներ դեռ չկան։",
-    "read": "Կարդալ",
-    "back": "Բոլոր հոդվածները"
+    "readMore": "Կարդալ ավելին",
+    "category": "Կատեգորիա",
+    "publicationDate": "Հրապարակման ամսաթիվ",
+    "dateTemplate": "{day} {month}, {year}",
+    "readingTime": "Ընթերցման ժամանակ",
+    "minutes": "{n} րոպե",
+    "author": "Հեղինակ",
+    "contents": "Բովանդակություն",
+    "introduction": "Ներածություն",
+    "similar": "Նմանատիպ նորություններ",
+    "readFull": "Կարդալ ամբողջ հոդվածը"
   },
   "faqPage": {
     "meta": {

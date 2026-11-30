@@ -27,6 +27,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "backfill:thumbnails": "tsx prisma/backfillThumbnails.ts",
     "cleanup:demo-vin-lot": "tsx prisma/removeDemoVinLot.ts",
+    "demo:blog": "tsx prisma/demoBlog.ts",
     "db:studio": "prisma studio",
     "db:reset": "prisma migrate reset",
     "test": "vitest run",
