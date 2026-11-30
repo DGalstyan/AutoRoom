@@ -84,7 +84,7 @@ export default async function HomePage() {
 
       {/* Figma 485:5095 "Services": the same full-bleed black 1387px bento of eight service cards the China page draws. */}
       <div className={GAP}>
-        <ChinaServices />
+        <ChinaServices strip="home" />
       </div>
 
       <section className={`${COLUMN} ${GAP}`}>

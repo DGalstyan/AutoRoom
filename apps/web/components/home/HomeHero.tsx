@@ -19,7 +19,7 @@ export function HomeHero({ h1, stats }: { h1: string; stats: { value: string; la
           src="/images/home/v2/hero-poster.webp"
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="absolute inset-0 h-full w-full scale-[1.42] object-cover"
         />
         <video
           src="/videos/home-hero.mp4"

@@ -5,6 +5,13 @@ import { getServerMessages } from '@/lib/i18n';
 
 const IMG = '/images/china/services';
 
+/** The «Chinese cars» card's photo strip: the China page repeats three shots (Figma 438:844); the
+ * homepage draws five different ones (Figma 518:1825). */
+const STRIPS = {
+  china: [1, 2, 3, 2, 1].map((n) => `${IMG}/chinese-${n}.webp`),
+  home: [1, 2, 3, 4, 5].map((n) => `/images/home/v2/strip-${n}.webp`),
+};
+
 /** The prototype's card transitions (Figma 471:914's variants): Smart Animate with Gentle / Ease-out / Bouncy easing. */
 const GENTLE = 'duration-[1020ms] ease-[cubic-bezier(0.3,1.1,0.5,1)]';
 const EASE_OUT = 'duration-300 ease-out';
@@ -17,7 +24,7 @@ const BOUNCY = 'duration-[960ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]';
  * visible area; the 36px padding + 3×417 + 2×32 = 1387 only adds up with it
  * filling the frame, so that is how it is built.) Below `lg` the cards stack.
  */
-export async function ChinaServices() {
+export async function ChinaServices({ strip = 'china' }: { strip?: keyof typeof STRIPS } = {}) {
   const { messages } = await getServerMessages();
   const t = messages.china.services;
 
@@ -148,13 +155,13 @@ export async function ChinaServices() {
                 <div
                   className={`flex items-center gap-1 transition-transform ${GENTLE} motion-safe:group-active:scale-[1.026]`}
                 >
-                  {[1, 2, 3, 2, 1].map((n, i) => (
+                  {STRIPS[strip].map((src, i) => (
                     <span
                       key={i}
                       className="relative aspect-[4096/2820] min-w-0 flex-1 overflow-hidden rounded-[24px]"
                     >
                       <Image
-                        src={`${IMG}/chinese-${n}.webp`}
+                        src={src}
                         alt={t.chinese.title}
                         fill
                         sizes="170px"

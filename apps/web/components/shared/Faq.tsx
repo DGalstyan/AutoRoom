@@ -46,7 +46,7 @@ export function Faq({ items, heading, hideHeading = false, initialCount, viewAll
           return (
             <div
               key={buttonId}
-              className={`overflow-hidden bg-white transition-[border-radius] duration-500 ease-expo ${
+              className={`overflow-hidden bg-white transition-[border-radius] duration-700 ease-out ${
                 isOpen ? 'rounded-[32px]' : 'rounded-[236px]'
               }`}
             >
@@ -57,18 +57,24 @@ export function Faq({ items, heading, hideHeading = false, initialCount, viewAll
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onClick={() => setOpenIndex(isOpen ? null : index)}
-                  className={`flex w-full justify-between gap-4 pl-6 pr-5 text-left text-[16px] font-medium leading-[20px] text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
+                  className={`group flex w-full justify-between gap-4 pl-6 pr-5 text-left text-[16px] font-medium leading-[20px] text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-accent ${
                     isOpen ? 'items-start pb-0 pt-7' : 'min-h-[76px] items-center py-3'
                   }`}
                 >
                   <span>{item.q}</span>
+                  {/* Hovering a row brings up a 44px disc behind the chevron (Figma 101:116). */}
                   <span
                     aria-hidden="true"
-                    className={`shrink-0 text-neutral-800 transition-transform duration-standard ease-expo ${
-                      isOpen ? '-rotate-180' : ''
-                    } ${isOpen ? 'mt-0.5' : ''}`}
+                    className={`relative flex size-4 shrink-0 text-neutral-800 ${isOpen ? 'mt-0.5' : ''}`}
                   >
-                    <ChevronDown />
+                    <span className="absolute right-0 top-1/2 size-11 -translate-y-1/2 rounded-full bg-black/5 opacity-0 transition-opacity duration-700 ease-out group-hover:opacity-100" />
+                    <span className="relative transition-transform duration-700 ease-out group-hover:-translate-x-[14px]">
+                      <span
+                        className={`block transition-transform duration-700 ease-out ${isOpen ? '-rotate-180' : ''}`}
+                      >
+                        <ChevronDown />
+                      </span>
+                    </span>
                   </span>
                 </button>
               </h3>
@@ -83,7 +89,7 @@ export function Faq({ items, heading, hideHeading = false, initialCount, viewAll
                   if (isOpen) node.removeAttribute('inert');
                   else node.setAttribute('inert', '');
                 }}
-                className={`grid transition-[grid-template-rows] duration-500 ease-expo ${
+                className={`grid transition-[grid-template-rows] duration-700 ease-out ${
                   isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
                 }`}
               >

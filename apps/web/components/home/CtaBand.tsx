@@ -39,12 +39,22 @@ export function CtaBand({
     return (
       <section className="mx-auto max-w-page px-4 sm:px-6 lg:px-12">
         <div
-          className="flex flex-col gap-8 rounded-[48px] border-[6px] border-transparent px-6 py-14 text-white lg:flex-row lg:items-center lg:gap-9 lg:h-[336px] lg:px-[42px] lg:py-0"
+          className="relative isolate flex flex-col gap-8 rounded-[48px] border-[6px] border-transparent px-6 py-14 text-white lg:flex-row lg:items-center lg:gap-9 lg:h-[336px] lg:px-[42px] lg:py-0"
           style={{
             background:
               'linear-gradient(#0d0d0d, #0d0d0d) padding-box, linear-gradient(90deg, #c8a24a 0%, #c8a24a 25%, #000 100%) border-box',
           }}
         >
+          {/* Figma 471:702: the same card with the edge's gradient reversed; the prototype swaps
+              between the two without pause. It sits behind the copy and above the card's own fill. */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-[6px] -z-10 rounded-[48px] border-[6px] border-transparent opacity-0 motion-safe:animate-[flip-fade_0.955s_linear_infinite_alternate]"
+            style={{
+              background:
+                'linear-gradient(#0d0d0d, #0d0d0d) padding-box, linear-gradient(90deg, #000 0%, #c8a24a 100%) border-box',
+            }}
+          />
           <Reveal className="lg:min-w-0 lg:flex-1">
             <h2 className="type-h2">{heading}</h2>
             {sub && (

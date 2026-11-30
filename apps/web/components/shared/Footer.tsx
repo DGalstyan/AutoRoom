@@ -104,7 +104,7 @@ export async function Footer({
       <div className="mx-auto flex max-w-page flex-col justify-between gap-14 px-4 py-12 sm:px-6 lg:min-h-[542px] lg:flex-row lg:px-16 lg:py-14">
         {/* Left block */}
         <div className="flex flex-col justify-between gap-12 lg:w-[calc(50%-24px)] lg:max-w-[560px] lg:gap-[192px]">
-          <Link href="/" aria-label={nav.home} className="inline-block">
+          <Link href="/" aria-label={nav.home} className="relative inline-block self-start">
             {/* Figma 478:549 draws the footer with its gold mark whatever the header logo is, so an uploaded
                 header logo (white artwork) is not used here. */}
             <BrandLogo
@@ -112,6 +112,11 @@ export async function Footer({
               defaultSrc="/brand/logo-footer-gold.svg"
               className="h-[64px] w-[168px] lg:h-[98px] lg:w-[257px]"
               sizes="257px"
+            />
+            {/* Figma 471:732: the gold gradient reversed; the prototype swaps between the two. */}
+            <span
+              aria-hidden="true"
+              className="absolute left-0 top-0 block h-[64px] w-[168px] bg-[url(/brand/logo-footer-gold-flipped.svg)] bg-contain bg-left bg-no-repeat opacity-0 motion-safe:animate-[flip-fade_0.8s_linear_infinite_alternate] lg:h-[98px] lg:w-[257px]"
             />
           </Link>
 
