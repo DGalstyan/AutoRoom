@@ -785,24 +785,16 @@
     "mission": "In 2012, AutoRoom was built on one simple idea: importing a car shouldn't be a risk. We show the full price, guide you through every step — from auction to key handover — and serve private buyers, dealers and fleets alike, from the USA, China and Europe.",
     "whyChooseUs": {
       "heading": "Why choose AutoRoom",
-      "stats": [
-        {
-          "value": "10+",
-          "label": "years of experience"
-        },
-        {
-          "value": "98%",
-          "label": "successful deliveries"
-        },
-        {
-          "value": "100%",
-          "label": "turnkey service"
-        },
-        {
-          "value": "3",
-          "label": "branches in Armenia"
-        }
-      ]
+      "callouts": {
+        "pricing": "A transparent process: open pricing, clear costs",
+        "secure": "A 100% transparent and secure process",
+        "experience": "10+ years of experience",
+        "imported": "10,000+ imported cars",
+        "branches": "Branches in Armenia",
+        "deliveries": "98% successful deliveries",
+        "response": "Fast response, constant contact",
+        "network": "International network: USA • China • Europe • Korea • Japan"
+      }
     },
     "team": {
       "heading": "Our Team"

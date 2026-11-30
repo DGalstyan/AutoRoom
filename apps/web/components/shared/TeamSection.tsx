@@ -37,13 +37,15 @@ export async function TeamSection({ members }: { members: TeamMember[] }) {
 
 function TeamCard({ member }: { member: TeamMember }) {
   return (
-    <div className="group relative aspect-[327/490] w-full overflow-hidden rounded-[32px] bg-neutral-800">
+    // Figma 436:1853 → 436:1859: on hover the corners tighten from 32 to 12px and the LinkedIn
+    // mark appears (Smart Animate, ease out, 1.1s).
+    <div className="group relative aspect-[327/490] w-full overflow-hidden rounded-[32px] bg-neutral-800 transition-[border-radius] duration-[1100ms] ease-out hover:rounded-[12px]">
       {member.photoUrl && (
         <LoadingImage
           src={member.photoUrl}
           alt={member.name}
           sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition-transform duration-700 ease-expo group-hover:scale-105"
+          className="object-cover"
         />
       )}
       {/* Figma's gradient: rgba(0,0,0,0) at 44.191% to rgb(0,0,0) at 99.939% —
@@ -70,7 +72,7 @@ function TeamCard({ member }: { member: TeamMember }) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${member.name} — LinkedIn`}
-          className="absolute bottom-3 right-3 size-6 transition-transform duration-standard ease-expo before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:scale-110 sm:bottom-auto sm:right-auto sm:left-[85.627%] sm:top-[87.347%] sm:h-[6.327%] sm:w-[9.480%]"
+          className="absolute bottom-3 right-3 size-6 opacity-0 transition-[transform,opacity] duration-[1100ms] ease-out focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 before:absolute before:left-1/2 before:top-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 before:content-[''] hover:scale-110 sm:bottom-auto sm:right-auto sm:left-[85.627%] sm:top-[87.347%] sm:h-[6.327%] sm:w-[9.480%]"
         >
           <Image src="/icons/linkedin.svg" alt="" fill className="object-contain" />
         </a>

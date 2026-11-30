@@ -12,10 +12,9 @@ const STRIPS = {
   home: [1, 2, 3, 4, 5].map((n) => `/images/home/v2/strip-${n}.webp`),
 };
 
-/** The prototype's card transitions (Figma 471:914's variants): Smart Animate with Gentle / Ease-out / Bouncy easing. */
+/** The prototype's card transitions (Figma 471:914's variants): Smart Animate with Gentle / Ease-out easing. */
 const GENTLE = 'duration-[1020ms] ease-[cubic-bezier(0.3,1.1,0.5,1)]';
 const EASE_OUT = 'duration-300 ease-out';
-const BOUNCY = 'duration-[960ms] ease-[cubic-bezier(0.34,1.56,0.64,1)]';
 
 /**
  * China "services" bento — Figma `Services` (438:844): a black 1440×1387 band
@@ -210,15 +209,15 @@ export async function ChinaServices({ strip = 'china' }: { strip?: keyof typeof 
                 {t.b2b.title}
               </h3>
             </div>
-            <div className="absolute left-1/2 top-[97px] w-[calc(100%-16px)] max-w-[421px] -translate-x-1/2 rounded-[24px] bg-[linear-gradient(127deg,#cbad5a_4.5%,#caaf59_96.4%)]">
-              <Photo
+            {/* Figma 471:903 → 471:908: the cut-out sits straight on the white card, wider than it, and on
+                hover grows 3.9% about its centre (Smart Animate, Bouncy, 0.958s). */}
+            <div className="absolute left-1/2 top-[73px] aspect-[490/344] w-[112.1%] max-w-[490px] -translate-x-1/2 transition-transform duration-[958ms] ease-[var(--spring-bouncy-card)] motion-safe:group-hover:scale-[1.039]">
+              <Image
                 src={`${IMG}/b2b-render.webp`}
                 alt={t.b2b.title}
-                className="h-[296px] w-full rounded-[24px]"
-                sizes="421px"
-                contain
-                // Figma 471:908: the render grows 3.9% and drifts 9.5px left / 7px up, with a bounce.
-                imageClassName={`origin-top-left transition-transform ${BOUNCY} motion-safe:group-hover:[transform:translate(-9.5px,-7px)_scale(1.039)]`}
+                fill
+                sizes="(min-width: 1024px) 509px, 112vw"
+                className="object-cover"
               />
             </div>
           </Card>
@@ -289,16 +288,12 @@ function Photo({
   alt,
   className,
   sizes,
-  contain = false,
-  imageClassName = '',
 }: {
   src: string;
   /** What the picture shows — the title of the card it sits in. */
   alt: string;
   className: string;
   sizes: string;
-  contain?: boolean;
-  imageClassName?: string;
 }) {
   return (
     <div className={`overflow-hidden ${className}`}>
@@ -308,7 +303,7 @@ function Photo({
         width={900}
         height={900}
         sizes={sizes}
-        className={`h-full w-full ${contain ? 'object-contain' : 'object-cover'} ${imageClassName}`}
+        className="h-full w-full object-cover"
       />
     </div>
   );

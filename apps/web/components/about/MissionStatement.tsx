@@ -1,52 +1,46 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMessages } from '@/components/shared/LocaleProvider';
 
 /**
- * About S2 "Who We Are" — full-screen centered text that "burns in"
- * word-by-word on scroll (`references/pages.md` "6. About" S2). Figma node
- * `123:335` (file `9Lq4XpWusTJj1VnM6laAZr`, re-confirmed directly in Figma's
- * Dev Mode inspector this pass — a `Text` component instance, 1344×280,
- * 110px vertical / 48px horizontal padding, sitting on the page's dark
- * band): large centered gray statement that burns white on scroll.
- *
- * No scroll-animation library is installed in this project yet
- * (`framer-motion` isn't a dependency) — a plain `IntersectionObserver`
- * toggling one class on the section, with each word's reveal staggered by
- * a CSS `transition-delay` derived from its own index, gets the same effect
- * without adding one for a single section. Reduced-motion respects the
- * site-wide contract: words are already visible immediately then, no delay.
+ * About «Who we are» — Figma 523:5684 → 471:713 on the black band: only the statement's first line
+ * shows, in grey; it then opens to the whole text and turns white (Smart Animate, ease out, 1.1s).
+ * The prototype starts it on mouse enter; here it also starts once the band is well in view, so
+ * touch visitors read it too. Without JavaScript or with reduced motion it is simply shown.
  */
 export function MissionStatement() {
   const t = useMessages().about;
-  const words = t.mission.split(' ');
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const [revealed, setRevealed] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return;
+    const section = sectionRef.current;
+    const text = textRef.current;
+    if (!section || !text || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // Deferred a tick so this isn't a synchronous setState-in-effect (the
-      // words start hidden either way; reduced-motion just skips the
-      // IntersectionObserver wait and reveals them right after mount).
-      queueMicrotask(() => setRevealed(true));
-      return;
-    }
-
+    const line = parseFloat(window.getComputedStyle(text).lineHeight) || 56;
+    text.style.clipPath = `inset(0 0 calc(100% - ${line}px) 0)`;
+    text.style.color = '#666e73';
+    const open = () => {
+      text.style.transition = 'clip-path 1100ms ease-out, color 1100ms ease-out';
+      text.style.clipPath = 'inset(0 0 0 0)';
+      text.style.color = '#ffffff';
+      observer.disconnect();
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setRevealed(true);
-          observer.disconnect();
-        }
+        if (entry?.isIntersecting) open();
       },
-      { threshold: 0.4 },
+      { threshold: 0.6 },
     );
-    observer.observe(node);
-    return () => observer.disconnect();
+    observer.observe(section);
+    section.addEventListener('pointerenter', open);
+    return () => {
+      observer.disconnect();
+      section.removeEventListener('pointerenter', open);
+      text.removeAttribute('style');
+    };
   }, []);
 
   return (
@@ -54,20 +48,11 @@ export function MissionStatement() {
       ref={sectionRef}
       className="flex items-start justify-center bg-ink px-4 py-16 sm:px-6 lg:min-h-[500px] lg:px-12 lg:py-[110px]"
     >
-      <p className="stretch-85 mx-auto max-w-[1344px] text-center text-[22px] font-semibold leading-[34px] text-neutral-700 sm:text-[28px] sm:leading-[42px] lg:text-[36px] lg:leading-[56px]">
-        {words.map((word, index) => (
-          <span
-            key={`${word}-${index}`}
-            className="inline-block transition-colors duration-500 ease-expo"
-            style={{
-              transitionDelay: `${index * 30}ms`,
-              color: revealed ? '#ffffff' : undefined,
-            }}
-          >
-            {word}
-            {index < words.length - 1 ? ' ' : ''}
-          </span>
-        ))}
+      <p
+        ref={textRef}
+        className="stretch-85 mx-auto max-w-[1344px] text-center text-[22px] font-semibold leading-[34px] text-white sm:text-[28px] sm:leading-[42px] lg:text-[36px] lg:leading-[56px]"
+      >
+        {t.mission}
       </p>
     </section>
   );

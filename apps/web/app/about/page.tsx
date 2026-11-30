@@ -3,7 +3,7 @@ import { TeamSection } from '@/components/shared/TeamSection';
 import { FounderVideo } from '@/components/shared/FounderVideo';
 import { AboutHero } from '@/components/about/AboutHero';
 import { MissionStatement } from '@/components/about/MissionStatement';
-import { WhyAutoRoom } from '@/components/home/WhyAutoRoom';
+import { ExplodedCar } from '@/components/about/ExplodedCar';
 import { PhotoGallery } from '@/components/about/PhotoGallery';
 import { AboutFinalCta } from '@/components/about/AboutFinalCta';
 import { AboutOutro } from '@/components/about/AboutOutro';
@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * About `/about` — the full Figma "About us" frame (`123:295`, file
  * `9Lq4XpWusTJj1VnM6laAZr`), pixel-audited section by section directly in
  * Figma's Dev Mode inspector (see report for exact node IDs/values):
- * S1 Hero → S2 Who We Are → S3 Why choose us → S4 Team + founder video +
+ * S1 Hero → S2 Who We Are → S3 Why choose us (the exploded-view car) → S4 Team + founder video +
  * photo gallery → S5 Final CTA → S5b the hero's intro and both pills again (Figma 471:1267). S6 "Stay in touch" (socials) isn't a separate
  * on-page block — it's the sitewide `Footer`, already rendered by the root
  * layout on every page, socials included.
@@ -41,8 +41,6 @@ export default async function AboutPage() {
     getGalleryImages(),
   ]);
 
-  const why = messages.home.anatomy;
-
   return (
     <>
       {/* Spacing follows Figma "About us" 436:2177: hero → black band 150 → why 150 →
@@ -50,13 +48,17 @@ export default async function AboutPage() {
       <AboutHero />
       <MissionStatement />
 
-      <section className={`${COLUMN} mt-16 lg:mt-[150px]`}>
-        <WhyAutoRoom
-          heading={messages.about.whyChooseUs.heading}
-          hotspots={why.imageHotspots}
-          stats={messages.about.whyChooseUs.stats}
-          markers="baked"
-        />
+      {/* Figma 523:5685: a full-width white band straight under the black one. */}
+      <section className="bg-white py-16 lg:py-[100px]">
+        <div className={COLUMN}>
+          <h2 className="type-h2 text-ink">{messages.about.whyChooseUs.heading}</h2>
+          <div className="mt-8 lg:mt-9">
+            <ExplodedCar
+              labels={messages.about.whyChooseUs.callouts}
+              alt={messages.about.whyChooseUs.heading}
+            />
+          </div>
+        </div>
       </section>
 
       <section className={`${COLUMN} mt-16 lg:mt-[150px]`}>
