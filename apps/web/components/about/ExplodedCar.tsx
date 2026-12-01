@@ -6,13 +6,27 @@ import type { Messages } from '@/lib/i18n';
 /** The 1344×690 frame of Figma `Car animation` (523:6484). */
 const W = 1344;
 const H = 690;
-const FRAMES = 15;
+/**
+ * The 15 drawn frames, steadied (several sat tens of pixels off their neighbours) with one
+ * in-between added after each, so there are 29. Playback blends neighbours continuously.
+ */
+const FRAMES = 29;
 const LAST = FRAMES - 1;
-/** The prototype chains the frames with no pause; this spacing plays the whole opening in about 1s. */
-const FRAME_MS = 70;
+const OPEN_MS = 1800;
+const CLOSE_MS = 1100;
 
-/** Callout opacity on each frame, as drawn (the file's one outlier on frame 8 is smoothed). */
+/** Callout opacity on each drawn frame (the file's one outlier on frame 8 is smoothed). */
 const LABEL_OPACITY = [0, 0.02, 0.03, 0.05, 0.1, 0.2, 0.3, 0.35, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+
+function labelOpacity(position: number) {
+  const drawn = (position / LAST) * (LABEL_OPACITY.length - 1);
+  const low = Math.floor(drawn);
+  const from = LABEL_OPACITY[low] ?? 1;
+  const to = LABEL_OPACITY[low + 1] ?? from;
+  return from + (to - from) * (drawn - low);
+}
+
+const easeInOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 
 type Point = [number, number];
 
@@ -67,8 +81,7 @@ const CALLOUTS: {
   },
 ];
 
-const src = (index: number) =>
-  `/images/about/anatomy/frame-${String(index + 1).padStart(2, '0')}.webp`;
+const src = (index: number) => `/images/about/anatomy/seq-${String(index).padStart(2, '0')}.webp`;
 
 function useMedia(query: string) {
   return useSyncExternalStore(
@@ -84,9 +97,9 @@ function useMedia(query: string) {
 
 /**
  * «Why choose AutoRoom» — a car that comes apart and names the company's strengths on its parts.
- * Fifteen frames play when the pointer enters and it snaps back together when it leaves, as in the
- * prototype. Touch screens play it once when it scrolls into view; with reduced motion it is shown
- * already open. Below `lg` the callouts are a list under the picture.
+ * It opens when the pointer enters and closes again, from wherever it got to, when it leaves.
+ * Touch screens play it once when it scrolls into view; with reduced motion it is shown already
+ * open. Below `lg` the callouts are a list under the picture.
  */
 export function ExplodedCar({
   labels,
@@ -96,44 +109,69 @@ export function ExplodedCar({
   alt: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const timer = useRef<number | undefined>(undefined);
+  const calloutsRef = useRef<HTMLDivElement>(null);
+  /** Where the animation is, 0 (closed) … `LAST` (open), fractions included. */
+  const position = useRef(0);
+  const tick = useRef(0);
   /** Counts plays, so a pointer that leaves while frames are still loading cancels that play. */
   const run = useRef(0);
-  const [frame, setFrame] = useState(0);
   const [load, setLoad] = useState(false);
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const touch = useMedia('(hover: none)');
-  const shown = reduced ? LAST : frame;
+
+  /** Writes one moment straight to the DOM (no React render per animation frame). */
+  const paint = useCallback((at: number) => {
+    position.current = at;
+    const node = ref.current;
+    if (!node) return;
+    const base = Math.floor(at);
+    const mix = at - base;
+    node.querySelectorAll('img').forEach((image) => {
+      const index = Number(image.dataset.index);
+      // The frame underneath stays solid while the next one fades in over it.
+      image.style.opacity = index === base ? '1' : index === base + 1 ? String(mix) : '0';
+    });
+    if (calloutsRef.current) calloutsRef.current.style.opacity = String(labelOpacity(at));
+    node.dataset.position = at.toFixed(2);
+  }, []);
 
   const stop = useCallback(() => {
     run.current += 1;
-    window.clearInterval(timer.current);
+    window.cancelAnimationFrame(tick.current);
   }, []);
 
-  const play = useCallback(async () => {
-    stop();
-    const mine = run.current;
-    setLoad(true);
-    // Wait for the pictures so no frame flashes empty.
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-    const images = Array.from(ref.current?.querySelectorAll('img') ?? []);
-    await Promise.all(images.map((image) => image.decode?.().catch(() => undefined)));
-    if (mine !== run.current) return;
-    timer.current = window.setInterval(() => {
-      setFrame((current) => {
-        if (current >= LAST) {
-          window.clearInterval(timer.current);
-          return LAST;
-        }
-        return current + 1;
-      });
-    }, FRAME_MS);
-  }, [stop]);
+  const animateTo = useCallback(
+    async (target: number) => {
+      stop();
+      const mine = run.current;
+      setLoad(true);
+      // Wait for the pictures so no frame flashes empty.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const images = Array.from(ref.current?.querySelectorAll('img') ?? []);
+      await Promise.all(images.map((image) => image.decode?.().catch(() => undefined)));
+      if (mine !== run.current) return;
+      const from = position.current;
+      const full = target > from ? OPEN_MS : CLOSE_MS;
+      const duration = (full * Math.abs(target - from)) / LAST;
+      let began: number | undefined;
+      const step = (now: number) => {
+        if (mine !== run.current) return;
+        began ??= now;
+        const t = duration > 0 ? Math.min(1, (now - began) / duration) : 1;
+        paint(from + (target - from) * easeInOut(t));
+        if (t < 1) tick.current = window.requestAnimationFrame(step);
+      };
+      tick.current = window.requestAnimationFrame(step);
+    },
+    [paint, stop],
+  );
 
-  const reset = useCallback(() => {
-    stop();
-    setFrame(0);
-  }, [stop]);
+  useEffect(() => {
+    if (reduced) {
+      stop();
+      paint(LAST);
+    }
+  }, [reduced, load, paint, stop]);
 
   // Fetch the other frames shortly before they can be needed.
   useEffect(() => {
@@ -158,7 +196,7 @@ export function ExplodedCar({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
-          void play();
+          void animateTo(LAST);
           observer.disconnect();
         }
       },
@@ -166,7 +204,7 @@ export function ExplodedCar({
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [touch, reduced, play]);
+  }, [touch, reduced, animateTo]);
 
   useEffect(() => stop, [stop]);
 
@@ -174,25 +212,26 @@ export function ExplodedCar({
     <div>
       <div
         ref={ref}
-        data-frame={shown}
-        onPointerEnter={touch || reduced ? undefined : () => void play()}
-        onPointerLeave={touch || reduced ? undefined : reset}
+        data-position="0.00"
+        onPointerEnter={touch || reduced ? undefined : () => void animateTo(LAST)}
+        onPointerLeave={touch || reduced ? undefined : () => void animateTo(0)}
         className="relative aspect-[1344/690] w-full overflow-hidden [container-type:inline-size]"
       >
         {Array.from({ length: FRAMES }, (_, index) =>
           index === 0 || load || reduced ? (
-            // Plain images: pre-sized local frames that must swap instantly.
+            // Plain images: pre-sized local frames whose opacity is driven frame by frame.
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={index}
+              data-index={index}
               src={src(index)}
               alt={index === 0 ? alt : ''}
-              className={`absolute inset-0 size-full max-lg:scale-[1.35] ${index === shown ? 'opacity-100' : 'opacity-0'}`}
+              className={`absolute inset-0 size-full max-lg:scale-[1.35] ${index === 0 ? '' : 'opacity-0'}`}
             />
           ) : null,
         )}
 
-        <div className="absolute inset-0 hidden lg:block" style={{ opacity: LABEL_OPACITY[shown] }}>
+        <div ref={calloutsRef} className="absolute inset-0 hidden opacity-0 lg:block">
           <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 size-full" aria-hidden="true">
             {CALLOUTS.map(({ key, ring, dot }) => (
               <g key={key}>

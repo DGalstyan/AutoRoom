@@ -37,8 +37,8 @@ export async function TeamSection({ members }: { members: TeamMember[] }) {
 
 function TeamCard({ member }: { member: TeamMember }) {
   return (
-    // Figma 436:1853 → 436:1859: on hover the corners tighten from 32 to 12px and the LinkedIn
-    // mark appears (Smart Animate, ease out, 1.1s).
+    // Figma 436:1853 → 436:1859: on hover the corners tighten from 32 to 12px, the photo dims
+    // from the top and the LinkedIn mark appears (Smart Animate, ease out, 1.1s).
     <div className="group relative aspect-[327/490] w-full overflow-hidden rounded-[32px] bg-neutral-800 transition-[border-radius] duration-[1100ms] ease-out hover:rounded-[12px]">
       {member.photoUrl && (
         <LoadingImage
@@ -48,12 +48,10 @@ function TeamCard({ member }: { member: TeamMember }) {
           className="object-cover"
         />
       )}
-      {/* Figma's gradient: rgba(0,0,0,0) at 44.191% to rgb(0,0,0) at 99.939% —
-          the top ~44% of the card stays untouched, then fades to black. */}
-      <div
-        className="absolute inset-0 bg-gradient-to-b from-black/0 from-[44.191%] to-black to-[99.939%]"
-        aria-hidden="true"
-      />
+      {/* Figma's gradient: transparent to black at the foot. At rest it starts 44.191% down, leaving
+          the face untouched (436:1855); on hover it reaches up to 1.5%, dimming the whole photo
+          (436:1861). */}
+      <div className="team-fade absolute inset-0" aria-hidden="true" />
       {/* Phones: two narrow cards per row, so the text sits along the bottom edge at full card width.
           From `sm` up it returns to the design's exact position. */}
       <div

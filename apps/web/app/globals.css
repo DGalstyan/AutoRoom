@@ -355,3 +355,18 @@
     opacity: 1;
   }
 }
+
+/* About team card: the start of its dark fade slides up on hover, so it has to be a typed
+   property to animate (a plain gradient would jump). */
+@property --team-fade-from {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 44.191%;
+}
+.team-fade {
+  background-image: linear-gradient(to bottom, rgb(0 0 0 / 0) var(--team-fade-from), #000 99.939%);
+  transition: --team-fade-from 1100ms ease-out;
+}
+.group:hover > .team-fade {
+  --team-fade-from: 1.5%;
+}
