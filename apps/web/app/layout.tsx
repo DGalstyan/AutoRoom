@@ -15,6 +15,7 @@ import { MaintenanceNotice } from '@/components/shared/MaintenanceNotice';
 import { getBrandingLogos } from '@/lib/branding';
 import { getContacts } from '@/lib/contacts';
 import { getServerMessages } from '@/lib/i18n';
+import { getSeoOverrides } from '@/lib/seo';
 import { hasMaintenancePreview, isMaintenanceMode } from '@/lib/settings';
 
 const inter = Inter({
@@ -53,7 +54,9 @@ const notoSansArmenian = Noto_Sans_Armenian({
 /** The tab title and search description follow the visitor's language like everything else on the page. */
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, messages } = await getServerMessages();
-  const { title, description } = messages.common.meta;
+  const seo = await getSeoOverrides(locale);
+  const title = seo.title ?? messages.common.meta.title;
+  const description = seo.description ?? messages.common.meta.description;
   const origin = await requestOrigin();
   // Link previews (Facebook, Telegram, WhatsApp, X): a picture, title and description in the
   // visitor's language. Pages with their own picture (a car) override `openGraph.images`.
@@ -62,6 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: origin ? new URL(origin) : undefined,
     title,
     description,
+    keywords: seo.keywords ?? undefined,
     openGraph: {
       type: 'website',
       siteName: 'AutoRoom',

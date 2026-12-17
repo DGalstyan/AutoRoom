@@ -90,6 +90,11 @@ export async function proxyPortalRequest(
     headers.Cookie = cookiePairs.map(([name, value]) => `${name}=${value}`).join('; ');
   }
 
+  // The API rate-limits by address. Without this every partner shares the web
+  // server's one. The last entry is the one our nginx appended.
+  const clientIp = request.headers.get('x-forwarded-for')?.split(',').pop()?.trim();
+  if (clientIp) headers['X-Forwarded-For'] = clientIp;
+
   let body: string | undefined;
   if (method === 'POST') {
     const text = await request.text();

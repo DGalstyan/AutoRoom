@@ -1174,8 +1174,17 @@ export interface LocalizationLocales {
   enabledLocales: Locale[];
 }
 
+type LocalizedSeoText = Record<'hy' | 'en' | 'ru', string | null>;
+
+export interface SeoSite {
+  title: LocalizedSeoText;
+  description: LocalizedSeoText;
+  keywords: LocalizedSeoText;
+}
+
 /** Maps each setting key to the shape stored under it. */
 export interface SettingValues {
+  'seo.site': SeoSite;
   'branding.identity': BrandingIdentity;
   'branding.theme': BrandingTheme;
   'branding.typography': BrandingTypography;

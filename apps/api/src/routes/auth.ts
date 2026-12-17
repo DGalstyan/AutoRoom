@@ -221,7 +221,7 @@ authRouter.post(
   validateBody(forgotSchema),
   async (req, res) => {
     const { email } = req.body as z.infer<typeof forgotSchema>;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const user = await prisma.user.findUnique({ where: { email }, include: { role: true } });
 
     // Always the same response: whether an address has an account is not public.
     if (user && user.status !== UserStatus.DISABLED) {
@@ -230,8 +230,11 @@ authRouter.post(
         data: { userId: user.id, tokenHash: hashToken(token), expiresAt: passwordResetExpiry() },
       });
 
-      const link = `${env.APP_URL}/reset-password?token=${token}`;
-      await sendMail({
+      const base = user.role?.key === 'partner' ? `${env.WEB_URL}/partners/portal` : env.APP_URL;
+      const link = `${base}/reset-password?token=${token}`;
+      // Not awaited: a slow or failing mail server must not make the response for a
+      // real account differ from the one for an unknown address.
+      sendMail({
         to: user.email,
         subject: 'Reset your AutoRoom password',
         text:
@@ -239,7 +242,7 @@ authRouter.post(
           `Use the link below to set a new password. It expires in ${env.PASSWORD_RESET_TTL_MINUTES} minutes ` +
           `and can be used once.\n\n${link}\n\n` +
           `If you did not request this, you can ignore this email.`,
-      });
+      }).catch((error: unknown) => console.error('Password reset email failed:', error));
     }
 
     res.status(202).json({

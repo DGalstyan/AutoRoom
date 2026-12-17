@@ -1,17 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
 import { useMessages } from '@/components/shared/LocaleProvider';
 import { errorMessage } from '@/lib/portal/api';
 import { usePortalAuth } from '@/components/partners/portal/PortalAuthProvider';
 import { useBookingPopup } from '@/components/partners/PartnersBookingProvider';
-
-/** Same field/label styling as the Contact page's static form (`ContactForm.tsx`) — the one other non-popup form on the site. */
-const FIELD_CLASSES =
-  'h-[72px] w-full rounded-pill bg-neutral-25 px-6 text-[16px] leading-6 text-ink outline-none placeholder:text-neutral-600 focus:ring-2 focus:ring-accent';
-const LABEL_CLASSES = 'mb-2 block text-[16px] font-medium leading-5 text-neutral-800';
+import { PasswordInput } from '@/components/partners/portal/PasswordInput';
+import { FIELD_CLASSES, LABEL_CLASSES } from '@/components/partners/portal/fields';
 
 /**
  * `/partners/portal` — the dealer/partner sign-in screen.
@@ -111,10 +109,9 @@ export function PortalLoginForm() {
             <label htmlFor="portal-password" className={LABEL_CLASSES}>
               {t.passwordLabel}
             </label>
-            <input
+            <PasswordInput
               id="portal-password"
               name="password"
-              type="password"
               autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -122,7 +119,6 @@ export function PortalLoginForm() {
               aria-invalid={passwordError}
               aria-describedby={passwordError ? 'portal-password-error' : undefined}
               placeholder={t.passwordPlaceholder}
-              className={FIELD_CLASSES}
             />
             {passwordError && (
               <p id="portal-password-error" className="mt-1 text-small text-accent">
@@ -130,6 +126,13 @@ export function PortalLoginForm() {
               </p>
             )}
           </div>
+
+          <Link
+            href="/partners/portal/forgot-password"
+            className="-mt-4 inline-flex min-h-11 items-center self-end text-small font-medium text-ink underline underline-offset-2"
+          >
+            {t.forgot}
+          </Link>
 
           {error && (
             <p role="alert" className="text-small text-accent">

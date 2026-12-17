@@ -1361,7 +1361,37 @@
           "passwordRequired": "Please enter your password"
         },
         "notPartner": "Not a partner yet?",
-        "becomePartner": "Become a partner"
+        "becomePartner": "Become a partner",
+        "forgot": "Forgot password?"
+      },
+      "password": {
+        "show": "Show password",
+        "hide": "Hide password"
+      },
+      "forgotPassword": {
+        "heading": "Forgot password",
+        "text": "Enter your email and we will send you a link to set a new password.",
+        "emailLabel": "Email",
+        "submit": "Send link",
+        "submitting": "Sending…",
+        "sent": "If an account exists for that address, a reset link has been sent. Check your inbox.",
+        "back": "Back to sign-in",
+        "invalidEmail": "Enter a valid email address",
+        "tooMany": "Too many requests. Try again in an hour.",
+        "failed": "Something went wrong. Please try again."
+      },
+      "resetPassword": {
+        "heading": "Set a new password",
+        "passwordLabel": "New password",
+        "submit": "Save password",
+        "submitting": "Saving…",
+        "done": "Your password has been updated. Sign in with the new one.",
+        "invalidLink": "This reset link is invalid or has expired.",
+        "tooShort": "The password must be at least {min} characters.",
+        "newLink": "Request a new link",
+        "back": "Back to sign-in",
+        "tooMany": "Too many requests. Try again in an hour.",
+        "failed": "Something went wrong. Please try again."
       },
       "changePassword": {
         "heading": "Set a new password",
