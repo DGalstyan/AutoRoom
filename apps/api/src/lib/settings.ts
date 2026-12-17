@@ -75,6 +75,22 @@ const contactsGeneral = z.object({
     .default(null),
 });
 
+/** One SEO field in each site language. Blank means the site's built-in text is used. */
+const localizedSeoText = (max: number) => {
+  const text = z
+    .union([z.string().trim().max(max), z.null()])
+    .transform((value) => (value === '' ? null : value))
+    .nullable()
+    .default(null);
+  return z.object({ hy: text, en: text, ru: text });
+};
+
+const seoSite = z.object({
+  title: localizedSeoText(120),
+  description: localizedSeoText(320),
+  keywords: localizedSeoText(400),
+});
+
 const homeMapLocations = z.object({
   locations: z
     .array(
@@ -263,6 +279,18 @@ export const SETTINGS = {
     isPublic: true,
     label: 'Typography',
     defaults: { display: 'Sora', body: 'Inter', armenian: 'Noto Sans Armenian' },
+  }),
+  'seo.site': define({
+    // Stored under BRANDING: the enum is a DB type and this needs no migration.
+    group: SettingGroup.BRANDING,
+    schema: seoSite,
+    isPublic: true,
+    label: 'Search and link previews',
+    defaults: {
+      title: { hy: null, en: null, ru: null },
+      description: { hy: null, en: null, ru: null },
+      keywords: { hy: null, en: null, ru: null },
+    },
   }),
   'contacts.general': define({
     group: SettingGroup.CONTACTS,

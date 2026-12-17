@@ -49,6 +49,16 @@ const schema = z.object({
    * served under `/admin`, so the base includes that segment.
    */
   APP_URL: z.string().url('APP_URL must be the admin panel URL'),
+  /** The public site, where a partner's reset link points (the portal is not part of the panel). */
+  WEB_URL: z.string().url().default('https://v1.autoroom.am'),
+  /**
+   * Outbound mail. `RESEND_API_KEY` sends through Resend's SMTP server; `SMTP_URL`
+   * (e.g. `smtps://user:password@smtp.example.com:465`) is for any other server.
+   * Neither set: mail is only logged (refused in production).
+   */
+  RESEND_API_KEY: z.string().optional(),
+  SMTP_URL: z.string().url().optional(),
+  MAIL_FROM: z.string().default('AutoRoom <no-reply@autoroom.am>'),
   /**
    * This API's own public origin, used to build absolute URLs for uploaded
    * files (see routes/uploads.ts). Not derivable from the request: behind the

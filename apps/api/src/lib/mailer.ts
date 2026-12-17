@@ -1,12 +1,10 @@
-import { isProduction } from '../config/env';
+import nodemailer, { type Transporter } from 'nodemailer';
+import { env, isProduction } from '../config/env';
 
 /**
- * Outbound email. No provider is configured yet, so the default transport logs
- * the message instead of sending it — which is enough for the password-reset
+ * Outbound email. With `RESEND_API_KEY` or `SMTP_URL` set, mail is sent over
+ * SMTP (Resend wins if both are set); without either it is logged instead, which is enough for the password-reset
  * flow to be exercised end to end locally.
- *
- * TODO(client): supply an SMTP/SES/Postmark credential set, then implement a
- * transport here. Nothing outside this file needs to change.
  */
 
 export interface Mail {
@@ -37,7 +35,30 @@ const consoleTransport: MailTransport = {
   },
 };
 
-let transport: MailTransport = consoleTransport;
+function smtpTransport(smtp: Transporter): MailTransport {
+  return {
+    async send(mail) {
+      await smtp.sendMail({ from: env.MAIL_FROM, ...mail });
+    },
+  };
+}
+
+function configuredTransport(): MailTransport {
+  if (env.RESEND_API_KEY) {
+    return smtpTransport(
+      nodemailer.createTransport({
+        host: 'smtp.resend.com',
+        port: 465,
+        secure: true,
+        auth: { user: 'resend', pass: env.RESEND_API_KEY },
+      }),
+    );
+  }
+  if (env.SMTP_URL) return smtpTransport(nodemailer.createTransport(env.SMTP_URL));
+  return consoleTransport;
+}
+
+let transport: MailTransport = configuredTransport();
 
 /** Swap the transport — used by tests and, later, by the real provider wiring. */
 export function setMailTransport(next: MailTransport) {

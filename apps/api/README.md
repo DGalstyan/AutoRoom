@@ -24,6 +24,19 @@ copy it, or set the variable before seeding.
 > answers with `password authentication failed for user "autoroom"`, which reads
 > like a credentials bug rather than a port clash.
 
+## Email (password reset)
+
+Production needs a mail server in `.env`. For [Resend](https://resend.com), verify the
+sending domain there, create an API key, then set:
+
+```
+RESEND_API_KEY=<your key>
+MAIL_FROM=AutoRoom <no-reply@autoroom.am>
+```
+
+`MAIL_FROM` must use the verified domain. Any other SMTP server: set `SMTP_URL` instead.
+`WEB_URL` is where partners' reset links point (default `https://v1.autoroom.am`).
+
 ## Endpoints
 
 | Method | Path                      | Guard                | Notes                                                              |

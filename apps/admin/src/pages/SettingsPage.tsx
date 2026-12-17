@@ -18,12 +18,14 @@ import { ContactsSettings } from '@/pages/settings/ContactsSettings';
 import { FeatureSettings } from '@/pages/settings/FeatureSettings';
 import { FinanceSettings } from '@/pages/settings/FinanceSettings';
 import { MapSettings } from '@/pages/settings/MapSettings';
+import { SeoSettings } from '@/pages/settings/SeoSettings';
 import { LocalizationSettings } from '@/pages/settings/LocalizationSettings';
 
-type TabKey = 'branding' | 'contacts' | 'finance' | 'map' | 'features' | 'localization';
+type TabKey = 'branding' | 'seo' | 'contacts' | 'finance' | 'map' | 'features' | 'localization';
 
 const TABS: { key: TabKey; label: string }[] = [
   { key: 'branding', label: 'Branding' },
+  { key: 'seo', label: 'SEO' },
   { key: 'contacts', label: 'Contacts' },
   { key: 'finance', label: 'Finance' },
   { key: 'map', label: 'Map' },
@@ -112,6 +114,7 @@ export function SettingsPage() {
           {tab === 'branding' && (
             <BrandingSettings records={settingsQuery.data} readOnly={readOnly} />
           )}
+          {tab === 'seo' && <SeoSettings records={settingsQuery.data} readOnly={readOnly} />}
           {tab === 'contacts' && (
             <ContactsSettings records={settingsQuery.data} readOnly={readOnly} />
           )}

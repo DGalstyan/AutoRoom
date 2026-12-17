@@ -276,7 +276,7 @@ export function PortalDashboard() {
             </span>
           </div>
         )}
-        <div className="flex flex-col gap-4 rounded-[32px] bg-white px-6 py-3 xl:flex-row xl:items-center xl:justify-between xl:gap-6 xl:rounded-[70px]">
+        <div className="flex flex-col gap-4 rounded-[32px] bg-white px-6 py-3 xl:flex-row xl:flex-wrap xl:items-center xl:justify-between xl:gap-x-6 xl:gap-y-3 xl:rounded-[48px]">
           <div
             role="group"
             className="grid max-w-full grid-cols-2 items-center gap-2 rounded-[24px] bg-neutral-25 p-2 sm:flex sm:w-fit sm:flex-wrap sm:gap-x-3 sm:gap-y-1 sm:rounded-pill sm:px-4 sm:py-3 xl:flex-nowrap xl:whitespace-nowrap"

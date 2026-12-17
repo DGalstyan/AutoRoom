@@ -5,10 +5,8 @@ import { MIN_PASSWORD_LENGTH } from '@autoroom/api/client';
 import { useMessages } from '@/components/shared/LocaleProvider';
 import { errorMessage } from '@/lib/portal/api';
 import { usePortalAuth } from '@/components/partners/portal/PortalAuthProvider';
-
-const FIELD_CLASSES =
-  'h-[72px] w-full rounded-pill bg-neutral-25 px-6 text-[16px] leading-6 text-ink outline-none placeholder:text-neutral-600 focus:ring-2 focus:ring-accent';
-const LABEL_CLASSES = 'mb-2 block text-[16px] font-medium leading-5 text-neutral-800';
+import { PasswordInput } from '@/components/partners/portal/PasswordInput';
+import { LABEL_CLASSES } from '@/components/partners/portal/fields';
 
 /**
  * Gate rendered in place of the dashboard while `identity.mustChangePassword`
@@ -55,15 +53,13 @@ export function PortalChangePasswordForm() {
             <label htmlFor="portal-current-password" className={LABEL_CLASSES}>
               {t.currentLabel}
             </label>
-            <input
+            <PasswordInput
               id="portal-current-password"
               name="currentPassword"
-              type="password"
               autoComplete="current-password"
               required
               value={currentPassword}
               onChange={(event) => setCurrentPassword(event.target.value)}
-              className={FIELD_CLASSES}
             />
           </div>
 
@@ -71,16 +67,14 @@ export function PortalChangePasswordForm() {
             <label htmlFor="portal-new-password" className={LABEL_CLASSES}>
               {t.newLabel}
             </label>
-            <input
+            <PasswordInput
               id="portal-new-password"
               name="newPassword"
-              type="password"
               autoComplete="new-password"
               required
               minLength={MIN_PASSWORD_LENGTH}
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
-              className={FIELD_CLASSES}
             />
           </div>
 
