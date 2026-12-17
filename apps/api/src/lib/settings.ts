@@ -85,10 +85,24 @@ const localizedSeoText = (max: number) => {
   return z.object({ hy: text, en: text, ru: text });
 };
 
+/** An extra `<meta name content>` tag, e.g. a search console verification code. */
+const metaTag = z.object({
+  name: z
+    .string()
+    .trim()
+    .max(80)
+    .regex(/^[A-Za-z][\w:.-]*$/, 'Letters, digits and - _ . : only')
+    .refine((name) => !/^(title|description|keywords|viewport|og:.*|twitter:.*)$/i.test(name), {
+      message: 'The site already sets this tag',
+    }),
+  content: z.string().trim().min(1, 'Value is required').max(500),
+});
+
 const seoSite = z.object({
   title: localizedSeoText(120),
   description: localizedSeoText(320),
   keywords: localizedSeoText(400),
+  tags: z.array(metaTag).max(20).default([]),
 });
 
 const homeMapLocations = z.object({
@@ -290,6 +304,7 @@ export const SETTINGS = {
       title: { hy: null, en: null, ru: null },
       description: { hy: null, en: null, ru: null },
       keywords: { hy: null, en: null, ru: null },
+      tags: [],
     },
   }),
   'contacts.general': define({

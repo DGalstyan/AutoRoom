@@ -66,6 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     keywords: seo.keywords ?? undefined,
+    other: seo.tags,
     openGraph: {
       type: 'website',
       siteName: 'AutoRoom',

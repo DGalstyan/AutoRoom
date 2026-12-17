@@ -1,5 +1,7 @@
 import type { SettingRecord } from '@autoroom/api/client';
-import { Stack, TextField, Typography } from '@mui/material';
+import { Button, IconButton, Stack, TextField, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
 import { SectionCard } from '@/pages/settings/SectionCard';
 import { useSettingSection } from '@/pages/settings/useSettingSection';
 
@@ -29,6 +31,10 @@ export function SeoSettings({
 }) {
   const seo = useSettingSection('seo.site', records);
   if (!seo.value) return null;
+
+  const tags = seo.value.tags;
+  const patchTag = (index: number, changes: Partial<(typeof tags)[number]>) =>
+    seo.patch({ tags: tags.map((tag, i) => (i === index ? { ...tag, ...changes } : tag)) });
 
   return (
     <Stack spacing={2.5} sx={{ maxWidth: 720 }}>
@@ -74,6 +80,48 @@ export function SeoSettings({
               })}
             </Stack>
           ))}
+
+          <Typography variant="subtitle2">Extra meta tags</Typography>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
+            Added to every page, in all languages. For a verification code, enter the tag’s name
+            (for example google-site-verification) and its content value, not the whole HTML tag.
+          </Typography>
+          {tags.map((tag, index) => (
+            <Stack key={index} direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+              {(['name', 'content'] as const).map((part) => (
+                <TextField
+                  key={part}
+                  label={part === 'name' ? 'Name' : 'Content'}
+                  value={tag[part]}
+                  onChange={(event) => patchTag(index, { [part]: event.target.value })}
+                  error={Boolean(seo.fieldErrors[`tags.${index}.${part}`])}
+                  helperText={seo.fieldErrors[`tags.${index}.${part}`]}
+                  disabled={readOnly}
+                  fullWidth
+                />
+              ))}
+              {!readOnly && (
+                <IconButton
+                  onClick={() => seo.patch({ tags: tags.filter((_, i) => i !== index) })}
+                  aria-label={`Remove meta tag ${index + 1}`}
+                  size="small"
+                  sx={{ alignSelf: 'center' }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              )}
+            </Stack>
+          ))}
+          {!readOnly && tags.length < 20 && (
+            <Button
+              onClick={() => seo.patch({ tags: [...tags, { name: '', content: '' }] })}
+              startIcon={<AddIcon />}
+              size="small"
+              sx={{ alignSelf: 'flex-start' }}
+            >
+              Add meta tag
+            </Button>
+          )}
         </Stack>
       </SectionCard>
     </Stack>
