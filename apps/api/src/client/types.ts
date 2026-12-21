@@ -1180,6 +1180,7 @@ export interface SeoSite {
   title: LocalizedSeoText;
   description: LocalizedSeoText;
   keywords: LocalizedSeoText;
+  tags: { name: string; content: string }[];
 }
 
 /** Maps each setting key to the shape stored under it. */
