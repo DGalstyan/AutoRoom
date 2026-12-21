@@ -1158,6 +1158,16 @@ export interface FinanceCustoms {
   evExempt: boolean;
 }
 
+export interface FinanceImportCosts {
+  /** The first tier whose `upToUsd` covers the price applies; `null` means no upper limit. */
+  auctionFeeTiers: { upToUsd: number | null; feeUsd: number }[];
+  transportUsd: Record<'sedan' | 'suv' | 'pickup' | 'hatchback' | 'minivan', number | null>;
+  insurancePercent: number | null;
+  serviceFeeUsd: number | null;
+  brokerFeeUsd: number | null;
+  paymentSteps: { hy: string; en: string; ru: string }[];
+}
+
 export interface AuctionGuestAccess {
   ttlMinutes: number;
 }
@@ -1194,6 +1204,7 @@ export interface SettingValues {
   'home.mapLocations': HomeMapLocations;
   'finance.calculator': FinanceCalculator;
   'finance.customs': FinanceCustoms;
+  'finance.importCosts': FinanceImportCosts;
   'auction.guestAccess': AuctionGuestAccess;
   'features.toggles': FeatureToggles;
   'localization.locales': LocalizationLocales;

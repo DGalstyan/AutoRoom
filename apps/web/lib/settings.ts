@@ -16,6 +16,7 @@ import { cookies } from 'next/headers';
 import type { FinanceCalculator } from '@/lib/types/car';
 import type { Locale } from '@/lib/i18n';
 import type { CustomsRates } from '@/lib/customs';
+import type { ImportCostSettings } from '@/lib/importCosts';
 import { MAINTENANCE_PREVIEW_COOKIE } from '@/lib/maintenancePreviewCookie';
 import { apiBase } from '@/lib/env';
 
@@ -44,6 +45,7 @@ const LOCALIZATION_DEFAULTS: LocalizationSettings = {
 interface PublicSettingsResponse {
   'finance.calculator'?: FinanceCalculator;
   'finance.customs'?: CustomsRates;
+  'finance.importCosts'?: ImportCostSettings;
   'localization.locales'?: LocalizationSettings;
   'features.toggles'?: { maintenanceMode: boolean };
 }
@@ -100,6 +102,28 @@ export async function getCustomsRates(): Promise<{
     rates: data?.['finance.customs'] ?? CUSTOMS_DEFAULTS,
     fallbackUsdToAmd: (data?.['finance.calculator'] ?? FINANCE_CALCULATOR_DEFAULTS).usdToAmd,
   };
+}
+
+/** Blank until admin enters them: the site ships no fee figures of its own (see `lib/importCosts.ts`). */
+const IMPORT_COSTS_DEFAULTS: ImportCostSettings = {
+  auctionFeeTiers: [],
+  transportUsd: { sedan: null, suv: null, pickup: null, hatchback: null, minivan: null },
+  insurancePercent: null,
+  serviceFeeUsd: null,
+  brokerFeeUsd: null,
+  paymentSteps: [],
+};
+
+export async function getImportCosts(): Promise<ImportCostSettings> {
+  const data = await fetchPublicSettings();
+  const stored = data?.['finance.importCosts'];
+  return stored
+    ? {
+        ...IMPORT_COSTS_DEFAULTS,
+        ...stored,
+        transportUsd: { ...IMPORT_COSTS_DEFAULTS.transportUsd, ...stored.transportUsd },
+      }
+    : IMPORT_COSTS_DEFAULTS;
 }
 
 export async function getLocalizationSettings(): Promise<LocalizationSettings> {

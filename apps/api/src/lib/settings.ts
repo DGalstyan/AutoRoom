@@ -201,6 +201,46 @@ const financeCustoms = z.object({
   evExempt: z.boolean(),
 });
 
+const usdOrNull = z.number().min(0).max(1_000_000).nullable();
+const vehicleTypeKey = z.enum(['sedan', 'suv', 'pickup', 'hatchback', 'minivan']);
+
+/**
+ * The fees on top of the car's price and customs, for the import calculator. Like the customs
+ * rates, none are built in: a blank figure makes that line read "to be confirmed" on the site.
+ */
+const financeImportCosts = z.object({
+  /** Auction fee by car price, in order: the first tier whose limit covers the price applies. */
+  auctionFeeTiers: z
+    .array(
+      z.object({
+        upToUsd: z.number().positive().max(10_000_000).nullable(),
+        feeUsd: z.number().min(0).max(100_000),
+      }),
+    )
+    .max(20),
+  /** Delivery to the port of entry, by vehicle type. */
+  transportUsd: z.object(
+    Object.fromEntries(vehicleTypeKey.options.map((key) => [key, usdOrNull])) as Record<
+      z.infer<typeof vehicleTypeKey>,
+      typeof usdOrNull
+    >,
+  ),
+  /** Percent of the car's price. */
+  insurancePercent: z.number().min(0).max(100).nullable(),
+  serviceFeeUsd: usdOrNull,
+  brokerFeeUsd: usdOrNull,
+  /** "When to pay what", shown under the result; blank text in a language falls back to Armenian. */
+  paymentSteps: z
+    .array(
+      z.object({
+        hy: z.string().trim().max(300),
+        en: z.string().trim().max(300),
+        ru: z.string().trim().max(300),
+      }),
+    )
+    .max(6),
+});
+
 const auctionGuestAccess = z.object({
   /** How long a guest's View-Only access stays valid after it is issued. */
   ttlMinutes: z.number().int().min(5).max(1440),
@@ -365,6 +405,20 @@ export const SETTINGS = {
       vatPercent: null,
       exciseAmdPerCm3: { under3: null, between3And5: null, between5And10: null, over10: null },
       evExempt: false,
+    },
+  }),
+  'finance.importCosts': define({
+    group: SettingGroup.FINANCE,
+    schema: financeImportCosts,
+    isPublic: true,
+    label: 'Import cost calculator',
+    defaults: {
+      auctionFeeTiers: [],
+      transportUsd: { sedan: null, suv: null, pickup: null, hatchback: null, minivan: null },
+      insurancePercent: null,
+      serviceFeeUsd: null,
+      brokerFeeUsd: null,
+      paymentSteps: [],
     },
   }),
   'auction.guestAccess': define({

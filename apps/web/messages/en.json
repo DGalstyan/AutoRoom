@@ -1038,6 +1038,24 @@
         "disclaimer": "This is an estimate, not legally binding; the customs authority determines the final amount.",
         "cta": "Get an exact calculation"
       },
+      "importCosts": {
+        "heading": "Total import cost",
+        "lines": {
+          "car": "Car price",
+          "auctionFee": "Auction fee",
+          "transport": "Transportation",
+          "insurance": "Insurance",
+          "serviceFee": "Service fee",
+          "customsBroker": "Customs duty and broker"
+        },
+        "insuranceFormula": "{percent}% of the car price",
+        "toConfirm": "To be confirmed",
+        "toConfirmNote": "Our specialist will confirm this amount",
+        "total": "Total cost",
+        "partialTotal": "Total of the confirmed lines",
+        "partialNote": "Lines marked “to be confirmed” are not included yet.",
+        "paymentHeading": "Payment sequence"
+      },
       "clear": "Clear"
     },
     "availableCars": {
