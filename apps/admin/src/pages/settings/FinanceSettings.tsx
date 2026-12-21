@@ -1,5 +1,15 @@
 import type { SettingRecord } from '@autoroom/api/client';
-import { FormControlLabel, Stack, Switch, TextField } from '@mui/material';
+import {
+  Button,
+  FormControlLabel,
+  IconButton,
+  Stack,
+  Switch,
+  TextField,
+  Typography,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import CloseIcon from '@mui/icons-material/Close';
 import { SectionCard } from '@/pages/settings/SectionCard';
 import { useSettingSection } from '@/pages/settings/useSettingSection';
 
@@ -18,7 +28,8 @@ export function FinanceSettings({
 }) {
   const finance = useSettingSection('finance.calculator', records);
   const customs = useSettingSection('finance.customs', records);
-  if (!finance.value || !customs.value) return null;
+  const costs = useSettingSection('finance.importCosts', records);
+  if (!finance.value || !customs.value || !costs.value) return null;
   const c = customs.value;
   const num = (raw: string) => (raw === '' ? null : Number(raw));
   const AGES = [
@@ -28,6 +39,15 @@ export function FinanceSettings({
     ['over10', 'Over 10 years'],
   ] as const;
   const v = finance.value;
+  const k = costs.value;
+  const k_tiers = k.auctionFeeTiers;
+  const VEHICLE_TYPES = [
+    ['sedan', 'Sedan'],
+    ['suv', 'SUV'],
+    ['pickup', 'Pickup'],
+    ['hatchback', 'Hatchback'],
+    ['minivan', 'Minivan'],
+  ] as const;
 
   return (
     <Stack spacing={2.5} sx={{ maxWidth: 720 }}>
@@ -284,6 +304,193 @@ export function FinanceSettings({
             }
             label="Electric vehicles pay no duty or excise (VAT still applies)"
           />
+        </Stack>
+      </SectionCard>
+
+      <SectionCard
+        title="Import cost calculator"
+        description="The fees around customs in the full cost shown on the USA auction pages. A blank figure shows “to be confirmed” to the visitor; enter 0 for a fee you do not charge."
+        dirty={costs.dirty}
+        saving={costs.saving}
+        readOnly={readOnly}
+        onSave={costs.save}
+        onSaveAsync={costs.saveAsync}
+        onReset={costs.reset}
+      >
+        <Stack spacing={2.5}>
+          <Typography variant="subtitle2">Auction fee by car price</Typography>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
+            The first row whose “up to” price covers the car applies. Leave “up to” blank on the
+            last row for any higher price.
+          </Typography>
+          {k_tiers.map((tier, index) => (
+            <Stack key={index} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+              <TextField
+                label="Up to, USD"
+                type="number"
+                value={tier.upToUsd ?? ''}
+                onChange={(event) =>
+                  costs.patch({
+                    auctionFeeTiers: k_tiers.map((entry, i) =>
+                      i === index ? { ...entry, upToUsd: num(event.target.value) } : entry,
+                    ),
+                  })
+                }
+                error={Boolean(costs.fieldErrors[`auctionFeeTiers.${index}.upToUsd`])}
+                helperText={costs.fieldErrors[`auctionFeeTiers.${index}.upToUsd`]}
+                disabled={readOnly}
+                fullWidth
+              />
+              <TextField
+                label="Fee, USD"
+                type="number"
+                value={tier.feeUsd}
+                onChange={(event) =>
+                  costs.patch({
+                    auctionFeeTiers: k_tiers.map((entry, i) =>
+                      i === index ? { ...entry, feeUsd: Number(event.target.value) } : entry,
+                    ),
+                  })
+                }
+                error={Boolean(costs.fieldErrors[`auctionFeeTiers.${index}.feeUsd`])}
+                helperText={costs.fieldErrors[`auctionFeeTiers.${index}.feeUsd`]}
+                disabled={readOnly}
+                fullWidth
+              />
+              {!readOnly && (
+                <IconButton
+                  onClick={() =>
+                    costs.patch({ auctionFeeTiers: k_tiers.filter((_, i) => i !== index) })
+                  }
+                  aria-label={`Remove auction fee row ${index + 1}`}
+                  size="small"
+                  sx={{ mt: 1 }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              )}
+            </Stack>
+          ))}
+          {!readOnly && k_tiers.length < 20 && (
+            <Button
+              onClick={() =>
+                costs.patch({ auctionFeeTiers: [...k_tiers, { upToUsd: null, feeUsd: 0 }] })
+              }
+              startIcon={<AddIcon />}
+              size="small"
+              sx={{ alignSelf: 'flex-start' }}
+            >
+              Add auction fee row
+            </Button>
+          )}
+
+          <Typography variant="subtitle2">Transportation to the port, USD</Typography>
+          <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 2 }}>
+            {VEHICLE_TYPES.map(([key, label]) => (
+              <TextField
+                key={key}
+                label={label}
+                type="number"
+                value={k.transportUsd[key] ?? ''}
+                onChange={(event) =>
+                  costs.patch({
+                    transportUsd: { ...k.transportUsd, [key]: num(event.target.value) },
+                  })
+                }
+                error={Boolean(costs.fieldErrors[`transportUsd.${key}`])}
+                helperText={costs.fieldErrors[`transportUsd.${key}`]}
+                disabled={readOnly}
+                sx={{ flex: '1 1 180px' }}
+              />
+            ))}
+          </Stack>
+
+          <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 2 }}>
+            <TextField
+              label="Insurance, % of car price"
+              type="number"
+              value={k.insurancePercent ?? ''}
+              onChange={(event) => costs.patch({ insurancePercent: num(event.target.value) })}
+              error={Boolean(costs.fieldErrors.insurancePercent)}
+              helperText={costs.fieldErrors.insurancePercent}
+              disabled={readOnly}
+              sx={{ flex: '1 1 180px' }}
+            />
+            <TextField
+              label="Service fee, USD"
+              type="number"
+              value={k.serviceFeeUsd ?? ''}
+              onChange={(event) => costs.patch({ serviceFeeUsd: num(event.target.value) })}
+              error={Boolean(costs.fieldErrors.serviceFeeUsd)}
+              helperText={costs.fieldErrors.serviceFeeUsd}
+              disabled={readOnly}
+              sx={{ flex: '1 1 180px' }}
+            />
+            <TextField
+              label="Broker fee, USD"
+              type="number"
+              value={k.brokerFeeUsd ?? ''}
+              onChange={(event) => costs.patch({ brokerFeeUsd: num(event.target.value) })}
+              error={Boolean(costs.fieldErrors.brokerFeeUsd)}
+              helperText={costs.fieldErrors.brokerFeeUsd}
+              disabled={readOnly}
+              sx={{ flex: '1 1 180px' }}
+            />
+          </Stack>
+
+          <Typography variant="subtitle2">Payment sequence</Typography>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem' }}>
+            One line per payment, e.g. when it is due. Shown under the total; a blank language falls
+            back to Armenian.
+          </Typography>
+          {k.paymentSteps.map((step, index) => (
+            <Stack key={index} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
+              <Stack spacing={1} sx={{ flex: 1 }}>
+                {(['hy', 'en', 'ru'] as const).map((code) => (
+                  <TextField
+                    key={code}
+                    label={`Step ${index + 1} (${{ hy: 'Armenian', en: 'English', ru: 'Russian' }[code]})`}
+                    value={step[code]}
+                    onChange={(event) =>
+                      costs.patch({
+                        paymentSteps: k.paymentSteps.map((entry, i) =>
+                          i === index ? { ...entry, [code]: event.target.value } : entry,
+                        ),
+                      })
+                    }
+                    error={Boolean(costs.fieldErrors[`paymentSteps.${index}.${code}`])}
+                    helperText={costs.fieldErrors[`paymentSteps.${index}.${code}`]}
+                    disabled={readOnly}
+                    fullWidth
+                  />
+                ))}
+              </Stack>
+              {!readOnly && (
+                <IconButton
+                  onClick={() =>
+                    costs.patch({ paymentSteps: k.paymentSteps.filter((_, i) => i !== index) })
+                  }
+                  aria-label={`Remove payment step ${index + 1}`}
+                  size="small"
+                  sx={{ mt: 1 }}
+                >
+                  <CloseIcon fontSize="small" />
+                </IconButton>
+              )}
+            </Stack>
+          ))}
+          {!readOnly && k.paymentSteps.length < 6 && (
+            <Button
+              onClick={() =>
+                costs.patch({ paymentSteps: [...k.paymentSteps, { hy: '', en: '', ru: '' }] })
+              }
+              startIcon={<AddIcon />}
+              size="small"
+              sx={{ alignSelf: 'flex-start' }}
+            >
+              Add payment step
+            </Button>
+          )}
         </Stack>
       </SectionCard>
     </Stack>

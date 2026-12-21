@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useLeadWidgets } from '@/components/shared/LeadWidgetProvider';
-import { useMessages } from '@/components/shared/LocaleProvider';
+import { useLocale, useMessages } from '@/components/shared/LocaleProvider';
 import { TotalBar } from '@/components/ui/TotalBar';
 import { Field as UiField, type FieldControlProps } from '@/components/ui/Field';
 import { interpolate } from '@/lib/messages';
@@ -20,7 +20,7 @@ import {
 } from '@/lib/customs';
 
 import type { Age, Powertrain } from '@/lib/customs';
-type VehicleType = 'sedan' | 'suv' | 'pickup' | 'hatchback' | 'minivan';
+import { computeImportCosts, type ImportCostSettings, type VehicleType } from '@/lib/importCosts';
 type Auction = 'manheim' | 'iaai' | 'copart';
 
 const POWERTRAINS: Powertrain[] = ['BENZIN', 'HYBRID', 'EV'];
@@ -60,10 +60,13 @@ const AUCTION_LOGOS: Record<(typeof AUCTIONS)[number], string> = {
 export function CustomsCalculator({
   rates,
   fallbackUsdToAmd,
+  importCosts,
 }: {
   rates: CustomsRates;
   /** The loan calculator's rate, used when no customs-specific rate is set. */
   fallbackUsdToAmd: number | null;
+  /** Prices for the lines around customs (auction fee, transport, insurance, service). */
+  importCosts: ImportCostSettings;
 }) {
   const t = useMessages().usa.customsCalculator;
   const stateLabels = useMessages().usa.stateClocks.states;
@@ -93,7 +96,8 @@ export function CustomsCalculator({
   function currentInput(): CustomsInput {
     return {
       carValueUsd: toNumber(carValue),
-      transportUsd: toNumber(transportFee),
+      transportUsd:
+        toNumber(transportFee) ?? (vehicleType ? importCosts.transportUsd[vehicleType] : null),
       powertrain: engineType,
       age,
       productionYear: toNumber(productionYear),
@@ -270,6 +274,20 @@ export function CustomsCalculator({
       </div>
 
       {result && (
+        <ImportCostPanel
+          costs={computeImportCosts({
+            carValueUsd: toNumber(carValue) ?? 0,
+            vehicleType,
+            transportOverrideUsd: toNumber(transportFee),
+            settings: importCosts,
+            customs: result,
+          })}
+          paymentSteps={importCosts.paymentSteps}
+          insurancePercent={importCosts.insurancePercent}
+        />
+      )}
+
+      {result && (
         <CustomsResultPanel
           result={result}
           rates={rates}
@@ -407,6 +425,75 @@ function SelectInput({
   );
 }
 
+/** The whole import in one place: each cost line, the total, and when each payment is due. */
+function ImportCostPanel({
+  costs,
+  paymentSteps,
+  insurancePercent,
+}: {
+  costs: ReturnType<typeof computeImportCosts>;
+  paymentSteps: ImportCostSettings['paymentSteps'];
+  insurancePercent: number | null;
+}) {
+  const t = useMessages().usa.customsCalculator.importCosts;
+  const locale = useLocale();
+  const steps = paymentSteps
+    .map((step) => step[locale] || step.hy)
+    .filter((text) => text.trim() !== '');
+
+  return (
+    <section
+      aria-labelledby="import-costs-heading"
+      aria-live="polite"
+      className="flex flex-col gap-5 rounded-[20px] bg-white p-6 text-neutral-700 lg:p-9"
+    >
+      <h3
+        id="import-costs-heading"
+        className="stretch-90 text-[20px] font-bold leading-8 text-neutral-900"
+      >
+        {t.heading}
+      </h3>
+
+      <dl className="flex flex-col gap-2 text-[14px] leading-6">
+        {costs.lines.map((line) => (
+          <Row
+            key={line.key}
+            label={t.lines[line.key]}
+            formula={
+              line.key === 'insurance' && insurancePercent !== null && line.usd !== null
+                ? interpolate(t.insuranceFormula, { percent: String(insurancePercent) })
+                : line.usd === null
+                  ? t.toConfirmNote
+                  : ''
+            }
+            value={line.usd === null ? t.toConfirm : formatUsd(line.usd)}
+          />
+        ))}
+      </dl>
+
+      <TotalBar
+        label={costs.complete ? t.total : t.partialTotal}
+        value={formatUsd(costs.knownTotalUsd)}
+      >
+        {!costs.complete && (
+          <span className="text-[12px] leading-4 text-white/70">{t.partialNote}</span>
+        )}
+      </TotalBar>
+
+      {steps.length > 0 && (
+        <div>
+          <h4 className="text-[14px] font-bold leading-6 text-neutral-900">{t.paymentHeading}</h4>
+          <ol className="mt-2 flex list-decimal flex-col gap-1 pl-5 text-[14px] leading-6">
+            {steps.map((text, index) => (
+              <li key={index}>{text}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** The breakdown: every line of the formula with its number, then the total and where the rate comes from. */
 function CustomsResultPanel({
   result,
@@ -524,7 +611,7 @@ function Row({ label, formula, value }: { label: string; formula: string; value:
     <div className="flex flex-wrap items-baseline justify-between gap-x-4">
       <div className="min-w-0">
         <dt className="font-medium text-neutral-800">{label}</dt>
-        <dd className="text-[12px] leading-4 tabular-nums">{formula}</dd>
+        {formula && <dd className="text-[12px] leading-4 tabular-nums">{formula}</dd>}
       </div>
       <dd className="font-medium tabular-nums text-neutral-900">{value}</dd>
     </div>
