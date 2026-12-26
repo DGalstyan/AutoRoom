@@ -3,12 +3,8 @@ import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import dotenv from 'dotenv';
 import {
-  CarCondition,
-  CarOrigin,
   FaqTopic,
-  ImageAlbum,
   MediaKind,
-  Powertrain,
   Prisma,
   PrismaClient,
   SettingGroup,
