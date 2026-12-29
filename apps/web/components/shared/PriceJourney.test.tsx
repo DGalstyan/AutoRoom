@@ -38,9 +38,10 @@ describe('PriceJourney total row', () => {
     const total = screen.getByText('68,600$');
     expect(total).toHaveClass('text-[24px]', 'font-bold', 'tabular-nums');
     expect(screen.queryByText('0$')).not.toBeInTheDocument();
-    // Figma draws neither the per-step amounts nor the sum line, only the numbered steps and the total.
+    // Each step shows its own amount (QA report item 7); there is no separate sum line.
     expect(screen.queryByText('52,000 $ + 4,300 $ + 9,800 $ + 2,500$')).toBeNull();
-    expect(screen.queryByText('52,000$')).toBeNull();
+    expect(screen.getByText('52,000$')).toBeInTheDocument();
+    expect(screen.getByText('2,500$')).toBeInTheDocument();
   });
 
   it('shows the real sum immediately with reduced motion', () => {

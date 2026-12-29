@@ -165,7 +165,7 @@ describe('validateCustomsInput', () => {
       {},
     );
   });
-  it('rejects a production year in the future or older than 30 years', () => {
+  it('rejects a production year in the future or older than 2011', () => {
     expect(validateCustomsInput({ ...CAR, productionYear: 2027 }, now).productionYear).toBe(
       'productionYearRange',
     );

@@ -34,7 +34,7 @@ export default async function BlogPage() {
           <h1 className="sr-only">{t.heading}</h1>
         ) : (
           <>
-            <h1 className="type-h2 text-ink">{t.heading}</h1>
+            <h1 className="type-h2 text-center text-ink">{t.heading}</h1>
             <p className="mt-10 text-lead text-muted">{t.empty}</p>
           </>
         )}

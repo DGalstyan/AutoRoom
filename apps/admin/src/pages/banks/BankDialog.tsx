@@ -1,3 +1,4 @@
+import { NumberField } from '@/components/NumberField';
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { Bank, BankInput } from '@autoroom/api/client';
@@ -139,11 +140,10 @@ export function BankDialog({
               label="In-house financing offer (AutoRoom's own, not a bank)"
             />
 
-            <TextField
+            <NumberField
               label="Position"
-              type="number"
               value={draft.position}
-              onChange={(event) => set('position', Math.max(0, Number(event.target.value) || 0))}
+              onValueChange={(raw) => set('position', Math.max(0, Number(raw) || 0))}
               sx={{ width: 140 }}
               slotProps={{ htmlInput: { min: 0, max: 999 } }}
               helperText="Lower shows first."

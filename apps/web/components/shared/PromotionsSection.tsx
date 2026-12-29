@@ -27,7 +27,7 @@ export async function PromotionsSection({ cars }: { cars: Car[] }) {
 
   return (
     <div>
-      <h2 className="type-h2 text-ink">{t.heading}</h2>
+      <h2 className="type-h2 text-center text-ink">{t.heading}</h2>
       <div className="mt-8 lg:mt-16">
         <PromoTabs
           currentLabel={t.tabCurrent}

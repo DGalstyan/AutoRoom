@@ -10,6 +10,8 @@ import { interpolate } from '@/lib/messages';
 import { formatAmd } from '@/lib/loan';
 import { formatUsd } from '@/lib/types/car';
 import {
+  LIMITS,
+  ageBandForYear,
   computeCustoms,
   validateCustomsInput,
   type CustomsErrorKey,
@@ -29,7 +31,10 @@ const VEHICLE_TYPES: VehicleType[] = ['sedan', 'suv', 'pickup', 'hatchback', 'mi
 const AUCTIONS: Auction[] = ['manheim', 'iaai', 'copart'];
 
 const CURRENT_YEAR = new Date().getFullYear();
-const PRODUCTION_YEARS = Array.from({ length: 20 }, (_, index) => CURRENT_YEAR - index);
+const PRODUCTION_YEARS = Array.from(
+  { length: CURRENT_YEAR - LIMITS.minProductionYear + 1 },
+  (_, index) => CURRENT_YEAR - index,
+);
 
 /**
  * USA S2.4 — "Մաքսազերծման հաշվիչ" (Figma node 282:1699, file
@@ -137,6 +142,18 @@ export function CustomsCalculator({
     setResult(computeCustoms(input, rates, fallbackUsdToAmd));
   }
 
+  // The two fields describe one thing, so picking either keeps the other true to it.
+  function changeProductionYear(year: string) {
+    setProductionYear(year);
+    setAge(ageBandForYear(Number(year), CURRENT_YEAR));
+  }
+
+  function changeAge(band: string) {
+    setAge(band as Age);
+    const year = PRODUCTION_YEARS.find((y) => ageBandForYear(y, CURRENT_YEAR) === band);
+    if (year) setProductionYear(String(year));
+  }
+
   function askSpecialist() {
     openUniversal({ sourceCta: 'usa-customs-calculator', comment: leadComment() });
   }
@@ -144,7 +161,12 @@ export function CustomsCalculator({
   const err = (field: CustomsField) => (errors[field] ? t.errors[errors[field]!] : null);
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-10">
+    <form
+      onSubmit={handleSubmit}
+      onChange={() => setErrors({})}
+      noValidate
+      className="flex flex-col gap-10"
+    >
       <h2 className="type-h2 text-center text-ink">{t.heading}</h2>
 
       {/* Figma 282:1705: the fields sit in one white card (radius 32, padding 24 / 48). */}
@@ -223,7 +245,7 @@ export function CustomsCalculator({
 
           <Field label={t.ageLabel} error={err('age')}>
             {(a11y) => (
-              <SelectInput {...a11y} value={age} onChange={(v) => setAge(v as Age)}>
+              <SelectInput {...a11y} value={age} onChange={changeAge}>
                 {AGES.map((option) => (
                   <option key={option} value={option}>
                     {t.ageOptions[option]}
@@ -235,7 +257,7 @@ export function CustomsCalculator({
 
           <Field label={t.productionYearLabel} error={err('productionYear')}>
             {(a11y) => (
-              <SelectInput {...a11y} value={productionYear} onChange={setProductionYear}>
+              <SelectInput {...a11y} value={productionYear} onChange={changeProductionYear}>
                 {PRODUCTION_YEARS.map((year) => (
                   <option key={year} value={year}>
                     {year}
@@ -352,7 +374,7 @@ function NumberInput({
         type="number"
         min={0}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={(event) => onChange(event.target.value.replace(/^0+(?=\d)/, ''))}
         className="h-full w-full bg-transparent text-[16px] font-medium leading-6 lg:text-[12px] lg:leading-[18px] text-neutral-800 outline-none"
       />
       {value !== '' && (

@@ -30,6 +30,8 @@ export function CompareModal() {
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<CompareSearchResult[]>([]);
+  /** The arrow opens the whole list; typing opens it too. */
+  const [listOpen, setListOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const excludeId = cars[0]?.id;
@@ -39,13 +41,14 @@ export function CompareModal() {
       queueMicrotask(() => {
         setQuery('');
         setResults([]);
+        setListOpen(false);
       });
     }
   }, [isPickerOpen]);
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
-    if (!query.trim() || cars.length >= 2) {
+    if ((!query.trim() && !listOpen) || cars.length >= 2) {
       queueMicrotask(() => setResults([]));
       return;
     }
@@ -55,7 +58,7 @@ export function CompareModal() {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [query, excludeId, cars.length]);
+  }, [query, listOpen, excludeId, cars.length]);
 
   /** Adds the picked result to the shared `cars` list (not just local search
    * state) — this is what the compare bar and `/compare` link both read, so
@@ -73,6 +76,17 @@ export function CompareModal() {
     });
     setQuery('');
     setResults([]);
+    setListOpen(false);
+  }
+
+  function toggleList() {
+    if (picked) {
+      remove(picked.id);
+      setListOpen(true);
+    } else {
+      setListOpen((open) => !open);
+      setQuery('');
+    }
   }
 
   function confirm() {
@@ -158,23 +172,17 @@ export function CompareModal() {
                 autoComplete="off"
                 className="h-[72px] w-full rounded-[50px] bg-neutral-25 pl-6 pr-14 text-[16px] text-neutral-800 outline-none placeholder:text-neutral-600 focus:ring-2 focus:ring-accent"
               />
-              <svg
-                className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 text-neutral-800"
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                aria-hidden="true"
+              <button
+                type="button"
+                onClick={toggleList}
+                aria-label={t.searchLabel}
+                aria-expanded={listOpen}
+                className="absolute right-3 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-neutral-800 hover:bg-neutral-50"
               >
-                <path
-                  d="m2 4.5 4 4 4-4"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+                <ChevronGlyph />
+              </button>
             </div>
-            {query.trim() && (
+            {(query.trim() || listOpen) && !picked && (
               /* In the flow, not floating: the dialog scrolls, so an absolutely positioned
                   list hung below the field was clipped by the panel and, on its white
                   background with a faint shadow, read as missing. */

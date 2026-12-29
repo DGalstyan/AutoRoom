@@ -1,3 +1,4 @@
+import { NumberField } from '@/components/NumberField';
 import { useState } from 'react';
 import type { Locale, PriceChip } from '@autoroom/api/client';
 import { Alert, Box, Button, Stack, Tab, Tabs, TextField, Typography } from '@mui/material';
@@ -140,11 +141,10 @@ export function PriceJourneyEditor({
             helperText={language !== 'hy' ? 'Leave empty to keep untranslated.' : undefined}
             sx={{ flex: 1, minWidth: 150 }}
           />
-          <TextField
+          <NumberField
             label="Amount"
-            type="number"
             value={chip.amount}
-            onChange={(event) => update(index, { amount: Number(event.target.value) })}
+            onValueChange={(raw) => update(index, { amount: Number(raw) })}
             disabled={readOnly}
             size="small"
             sx={{ width: 150 }}

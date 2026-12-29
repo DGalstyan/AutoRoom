@@ -55,7 +55,8 @@ export const LIMITS = {
   carValueMaxUsd: 1_000_000,
   transportMaxUsd: 100_000,
   engineVolumeMaxCm3: 10_000,
-  maxVehicleAgeYears: 30,
+  /** The oldest production year the calculator offers. */
+  minProductionYear: 2011,
 } as const;
 
 /** The age band a production year falls in, counting whole calendar years; 5 belongs to "3–5". */
@@ -92,7 +93,7 @@ export function validateCustomsInput(
   else if (
     !Number.isInteger(input.productionYear) ||
     input.productionYear > currentYear ||
-    input.productionYear < currentYear - LIMITS.maxVehicleAgeYears
+    input.productionYear < LIMITS.minProductionYear
   ) {
     errors.productionYear = 'productionYearRange';
   } else if (input.age && ageBandForYear(input.productionYear, currentYear) !== input.age) {

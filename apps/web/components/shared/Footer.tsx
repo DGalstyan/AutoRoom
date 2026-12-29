@@ -33,13 +33,14 @@ const MESSENGERS: { key: keyof MessengerLinks; icon: SocialKey; label: string }[
 
 /** Footer links keep the design's tight spacing: the 44px tap area is an invisible extension (`after`), not layout height. */
 
+/** Same items and order as the header; construction machinery sits under China, as in its dropdown. */
 const NAV = [
-  { key: 'china', href: '/china' },
+  { key: 'china', href: '/china', child: { key: 'machinery', href: '/china/machinery' } },
   { key: 'usa', href: '/usa' },
-  { key: 'partners', href: '/partners' },
-  { key: 'about', href: '/about' },
   { key: 'offers', href: '/offers' },
-  { key: 'machinery', href: '/machinery' },
+  { key: 'about', href: '/about' },
+  { key: 'partners', href: '/partners' },
+  { key: 'contact', href: '/contact' },
   { key: 'blog', href: '/blog' },
 ] as const;
 
@@ -104,7 +105,7 @@ export async function Footer({
       <div className="mx-auto flex max-w-page flex-col justify-between gap-14 px-4 py-12 sm:px-6 lg:min-h-[542px] lg:flex-row lg:px-16 lg:py-14">
         {/* Left block */}
         <div className="flex flex-col justify-between gap-12 lg:w-[calc(50%-24px)] lg:max-w-[560px] lg:gap-[192px]">
-          <Link href="/" aria-label={nav.home} className="relative inline-block self-start">
+          <Link href="/" aria-label={nav.home} className="inline-block self-start">
             {/* Figma 478:549 draws the footer with its gold mark whatever the header logo is, so an uploaded
                 header logo (white artwork) is not used here. */}
             <BrandLogo
@@ -112,11 +113,6 @@ export async function Footer({
               defaultSrc="/brand/logo-footer-gold.svg"
               className="h-[64px] w-[168px] lg:h-[98px] lg:w-[257px]"
               sizes="257px"
-            />
-            {/* Figma 471:732: the gold gradient reversed; the prototype swaps between the two. */}
-            <span
-              aria-hidden="true"
-              className="absolute left-0 top-0 block h-[64px] w-[168px] bg-[url(/brand/logo-footer-gold-flipped.svg)] bg-contain bg-left bg-no-repeat opacity-0 motion-safe:animate-[flip-fade_0.8s_linear_infinite_alternate] lg:h-[98px] lg:w-[257px]"
             />
           </Link>
 
@@ -153,15 +149,13 @@ export async function Footer({
         {/* Right block */}
         <div className="flex flex-col justify-between gap-12 lg:w-[calc(50%-24px)] lg:max-w-[560px] lg:gap-0">
           <nav aria-label={nav.primaryNav}>
-            <ul className="type-body flex flex-wrap gap-x-6 gap-y-1 text-footer-link lg:gap-x-8 min-[1700px]:flex-nowrap min-[1700px]:gap-x-[41px]">
-              {NAV.map(({ key, href }) => (
-                <li key={href}>
-                  <Link
-                    href={href}
-                    className="relative inline-flex min-h-11 items-center hover:text-white max-lg:after:hidden lg:min-h-0 lg:after:absolute lg:after:-inset-x-1 lg:after:-inset-y-2.5 lg:after:content-['']"
-                  >
-                    {nav[key]}
-                  </Link>
+            <ul className="type-body flex flex-wrap items-start gap-x-6 gap-y-1 text-footer-link lg:gap-x-8 min-[1700px]:flex-nowrap min-[1700px]:gap-x-[41px]">
+              {NAV.map((item) => (
+                <li key={item.href} className="flex flex-col items-start gap-1">
+                  <FooterLink href={item.href}>{nav[item.key]}</FooterLink>
+                  {'child' in item && (
+                    <FooterLink href={item.child.href}>{nav[item.child.key]}</FooterLink>
+                  )}
                 </li>
               ))}
             </ul>
@@ -226,5 +220,16 @@ export async function Footer({
         {legal}
       </div>
     </footer>
+  );
+}
+
+function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="relative inline-flex min-h-11 items-center whitespace-nowrap hover:text-white max-lg:after:hidden lg:min-h-0 lg:after:absolute lg:after:-inset-x-1 lg:after:-inset-y-0.5 lg:after:content-['']"
+    >
+      {children}
+    </Link>
   );
 }

@@ -1,3 +1,4 @@
+import { NumberField } from '@/components/NumberField';
 import type { SettingRecord } from '@autoroom/api/client';
 import { Button, IconButton, Stack, TextField } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -44,20 +45,18 @@ export function MapSettings({
                 disabled={readOnly}
                 fullWidth
               />
-              <TextField
+              <NumberField
                 label="Latitude"
-                type="number"
                 value={location.lat}
-                onChange={(event) => update(index, { lat: Number(event.target.value) })}
+                onValueChange={(raw) => update(index, { lat: Number(raw) })}
                 error={Boolean(map.fieldErrors[`locations.${index}.lat`])}
                 disabled={readOnly}
                 sx={{ width: 150 }}
               />
-              <TextField
+              <NumberField
                 label="Longitude"
-                type="number"
                 value={location.lng}
-                onChange={(event) => update(index, { lng: Number(event.target.value) })}
+                onValueChange={(raw) => update(index, { lng: Number(raw) })}
                 error={Boolean(map.fieldErrors[`locations.${index}.lng`])}
                 disabled={readOnly}
                 sx={{ width: 150 }}

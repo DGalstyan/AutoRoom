@@ -141,11 +141,12 @@ describe('Footer', () => {
     const nav = screen.getByRole('navigation', { name: messages.common.nav.primaryNav });
     expect(Array.from(nav.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
       '/china',
+      '/china/machinery',
       '/usa',
-      '/partners',
-      '/about',
       '/offers',
-      '/machinery',
+      '/about',
+      '/partners',
+      '/contact',
       '/blog',
     ]);
   });
