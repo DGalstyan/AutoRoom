@@ -1,5 +1,6 @@
+import { NumberField } from '@/components/NumberField';
 import type { FeatureToggles, SettingRecord } from '@autoroom/api/client';
-import { Alert, Box, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, Box, Stack, Switch, Typography } from '@mui/material';
 import { SectionCard } from '@/pages/settings/SectionCard';
 import { useSettingSection } from '@/pages/settings/useSettingSection';
 import { brand } from '@/theme';
@@ -89,11 +90,10 @@ export function FeatureSettings({
         onSaveAsync={guest.saveAsync}
         onReset={guest.reset}
       >
-        <TextField
+        <NumberField
           label="Access lasts (minutes)"
-          type="number"
           value={guest.value.ttlMinutes}
-          onChange={(event) => guest.patch({ ttlMinutes: Number(event.target.value) })}
+          onValueChange={(raw) => guest.patch({ ttlMinutes: Number(raw) })}
           error={Boolean(guest.fieldErrors.ttlMinutes)}
           helperText={guest.fieldErrors.ttlMinutes ?? 'Between 5 and 1440 (24 hours).'}
           disabled={readOnly}

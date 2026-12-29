@@ -18,7 +18,7 @@ export async function SimilarOffers({ cars }: { cars: CarSummary[] }) {
 
   return (
     <div className="flex flex-col gap-8 lg:gap-16">
-      <h2 className="type-h2 text-neutral-900">{t.heading}</h2>
+      <h2 className="type-h2 text-center text-neutral-900">{t.heading}</h2>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-12">
         {cars.map((car) => (
           <CarCard key={car.id} car={car} badgesEnd hideFinancingOnPhone />

@@ -1,3 +1,4 @@
+import { NumberField } from '@/components/NumberField';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -500,12 +501,11 @@ export function CarFormPage() {
               disabled={readOnly}
               required
             />
-            <TextField
+            <NumberField
               id="field-year"
               label="Year"
-              type="number"
               value={draft.year}
-              onChange={(event) => set('year', Number(event.target.value))}
+              onValueChange={(raw) => set('year', Number(raw))}
               error={Boolean(fieldErrors.year)}
               helperText={fieldErrors.year}
               disabled={readOnly}
@@ -570,14 +570,11 @@ export function CarFormPage() {
                 </MenuItem>
               ))}
             </TextField>
-            <TextField
+            <NumberField
               id="field-range"
               label="Range (km)"
-              type="number"
-              value={draft.range ?? ''}
-              onChange={(event) =>
-                set('range', event.target.value ? Number(event.target.value) : null)
-              }
+              value={draft.range}
+              onValueChange={(raw) => set('range', raw ? Number(raw) : null)}
               error={Boolean(fieldErrors.range)}
               helperText={fieldErrors.range}
               disabled={readOnly}
@@ -620,14 +617,11 @@ export function CarFormPage() {
               helperText={fieldErrors.transmission}
               disabled={readOnly}
             />
-            <TextField
+            <NumberField
               id="field-seats"
               label="Seats"
-              type="number"
-              value={draft.seats ?? ''}
-              onChange={(event) =>
-                set('seats', event.target.value ? Number(event.target.value) : null)
-              }
+              value={draft.seats}
+              onValueChange={(raw) => set('seats', raw ? Number(raw) : null)}
               error={Boolean(fieldErrors.seats)}
               helperText={fieldErrors.seats}
               disabled={readOnly}
@@ -646,37 +640,30 @@ export function CarFormPage() {
 
         <Section title="Pricing">
           <Grid>
-            <TextField
+            <NumberField
               id="field-price"
               label="Price (USD)"
-              type="number"
               value={draft.price}
-              onChange={(event) => set('price', Number(event.target.value))}
+              onValueChange={(raw) => set('price', Number(raw))}
               error={Boolean(fieldErrors.price)}
               helperText={fieldErrors.price}
               disabled={readOnly}
               required
             />
-            <TextField
+            <NumberField
               id="field-oldPrice"
               label="Old price (USD)"
-              type="number"
-              value={draft.oldPrice ?? ''}
-              onChange={(event) =>
-                set('oldPrice', event.target.value ? Number(event.target.value) : null)
-              }
+              value={draft.oldPrice}
+              onValueChange={(raw) => set('oldPrice', raw ? Number(raw) : null)}
               error={Boolean(fieldErrors.oldPrice)}
               helperText={fieldErrors.oldPrice ?? 'Shown struck through.'}
               disabled={readOnly}
             />
-            <TextField
+            <NumberField
               id="field-estFinalPriceAM"
               label="Est. final price (AMD)"
-              type="number"
-              value={draft.estFinalPriceAM ?? ''}
-              onChange={(event) =>
-                set('estFinalPriceAM', event.target.value ? Number(event.target.value) : null)
-              }
+              value={draft.estFinalPriceAM}
+              onValueChange={(raw) => set('estFinalPriceAM', raw ? Number(raw) : null)}
               error={Boolean(fieldErrors.estFinalPriceAM)}
               helperText={fieldErrors.estFinalPriceAM}
               disabled={readOnly}
@@ -794,14 +781,11 @@ export function CarFormPage() {
                 </MenuItem>
               ))}
             </TextField>
-            <TextField
+            <NumberField
               id="field-deliveryEtaDays"
               label="Delivery ETA (days)"
-              type="number"
-              value={draft.deliveryEtaDays ?? ''}
-              onChange={(event) =>
-                set('deliveryEtaDays', event.target.value ? Number(event.target.value) : null)
-              }
+              value={draft.deliveryEtaDays}
+              onValueChange={(raw) => set('deliveryEtaDays', raw ? Number(raw) : null)}
               error={Boolean(fieldErrors.deliveryEtaDays)}
               helperText={fieldErrors.deliveryEtaDays}
               disabled={readOnly}
@@ -833,14 +817,11 @@ export function CarFormPage() {
               helperText={fieldErrors.lotNumber}
               disabled={readOnly}
             />
-            <TextField
+            <NumberField
               id="field-mileage"
               label="Mileage (km)"
-              type="number"
-              value={draft.mileage ?? ''}
-              onChange={(event) =>
-                set('mileage', event.target.value ? Number(event.target.value) : null)
-              }
+              value={draft.mileage}
+              onValueChange={(raw) => set('mileage', raw ? Number(raw) : null)}
               error={Boolean(fieldErrors.mileage)}
               helperText={fieldErrors.mileage}
               disabled={readOnly}

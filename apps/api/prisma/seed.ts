@@ -123,7 +123,7 @@ const BRANCHES = [
   {
     name: 'Մասնաճյուղ N1',
     city: 'Երևան',
-    address: 'Սայաթ-Նովա 20',
+    address: 'Սայաթ-Նովա 20/2',
     phone: '+374 94 077757',
     hours: '10:00–22:00',
   },
@@ -293,13 +293,12 @@ const SETTINGS: { key: string; group: SettingGroup; value: unknown }[] = [
   {
     key: 'contacts.social',
     group: SettingGroup.CONTACTS,
-    // The About page specifies four networks, the Contact page also Pinterest and YouTube; URLs are set in the admin.
+    // The About page specifies four networks, the Contact page also YouTube; URLs are set in the admin.
     value: {
       facebook: null,
       instagram: null,
       tiktok: null,
       linkedin: null,
-      pinterest: null,
       youtube: null,
     },
   },

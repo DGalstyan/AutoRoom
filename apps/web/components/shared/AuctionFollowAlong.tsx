@@ -12,7 +12,7 @@ export function AuctionFollowAlong() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="type-h2 text-ink">{t.heading}</h2>
+      <h2 className="type-h2 text-center text-ink">{t.heading}</h2>
       <div className="flex flex-col gap-[10px] text-[18px] leading-7 text-neutral-800 sm:text-[24px] sm:leading-9">
         <p>{t.intro1}</p>
         <p>{t.intro2}</p>

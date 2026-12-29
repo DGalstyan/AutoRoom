@@ -74,7 +74,7 @@ export default async function ComparePage({
               />
             </svg>
           </CompareBackLink>
-          <h1 className="type-h2 text-ink">{t.heading}</h1>
+          <h1 className="type-h2 text-center text-ink">{t.heading}</h1>
         </div>
       </Reveal>
 

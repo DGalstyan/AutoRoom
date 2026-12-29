@@ -40,7 +40,7 @@ export function JourneyStrip({
 
   return (
     <div className="flex flex-col gap-8 min-[1400px]:gap-[64px]">
-      <h2 className="type-h2 text-ink">{heading}</h2>
+      <h2 className="type-h2 text-center text-ink">{heading}</h2>
 
       <ol
         ref={rowRef}

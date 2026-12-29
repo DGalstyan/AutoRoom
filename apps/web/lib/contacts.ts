@@ -33,8 +33,7 @@ export interface SocialLinks {
   instagram: string | null;
   tiktok: string | null;
   linkedin: string | null;
-  /** Optional: absent from payloads saved before these two were added. */
-  pinterest?: string | null;
+  /** Optional: absent from payloads saved before it was added. */
   youtube?: string | null;
 }
 
@@ -67,7 +66,6 @@ const NO_SOCIAL: SocialLinks = {
   instagram: null,
   tiktok: null,
   linkedin: null,
-  pinterest: null,
   youtube: null,
 };
 export const NO_MESSENGERS: MessengerLinks = { whatsapp: null, viber: null, telegram: null };

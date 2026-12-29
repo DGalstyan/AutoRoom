@@ -11,82 +11,32 @@ interface Hotspot {
 }
 
 /**
- * "Ինչո՞ւ ընտրել AutoRoom-ը" — Figma 436:1911. A 971×555 car render with three
- * white-80% callout pills and gold ring markers (each with a thin stem to the
- * car), next to four big stats (36px semibold figure, 20px bold label, 60px
- * apart). Marker/pill positions are the design's own numbers, expressed in % of
- * the 971×555 box so the whole illustration scales as one on smaller screens.
+ * "Ինչո՞ւ ընտրել AutoRoom-ը" — Figma 436:1911 layout: a 971×555 car picture with three white-80%
+ * callout pills, next to four big stats. The car is the assembled first frame of the About page's
+ * exploded view (QA report: use the About section's car), with its white backdrop cut out.
  */
-const PX = (x: number) => `${(x / 971) * 100}%`;
-const PY = (y: number) => `${(y / 555.437) * 100}%`;
-
-// [ring left, ring top] and [stem left, stem top, stem height], in design px.
-const MARKERS = [
-  { ring: [640, 514], stem: [651, 379, 137], src: 'line-a' },
-  { ring: [145, 440], stem: [155, 312, 137], src: 'line-b' },
-  { ring: [506, 25], stem: [517, 37, 75], src: 'line-c' },
-] as const;
-
 export function WhyAutoRoom({
   heading,
   hotspots,
   stats,
-  markers = 'gold',
 }: {
   heading: string;
   hotspots: Hotspot[];
   stats: { value: string; label: string }[];
-  /** `gold` (Homepage, Figma 471:1779): the render with its red ring markers built in, plus the one gold ring + stem (471:1807/1808) drawn over it. `baked` (About): the render with its red ring markers built in. */
-  markers?: 'gold' | 'baked';
 }) {
   return (
     <div className="flex flex-col gap-8 lg:gap-16">
-      <h2 className="type-h2 text-ink">{heading}</h2>
+      <h2 className="type-h2 text-center text-ink">{heading}</h2>
 
       <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-[60px]">
         <Reveal className="relative aspect-[971/555.437] w-full lg:flex-1">
           <Image
-            src={
-              markers === 'baked'
-                ? '/images/home/v2/anatomy-car-baked.webp'
-                : '/images/home/v2/anatomy-car-home.webp'
-            }
+            src="/images/home/v2/why-car.webp"
             alt={heading}
             fill
             sizes="(min-width: 1024px) 971px, 100vw"
-            className="object-contain"
+            className="object-contain p-[8%]"
           />
-
-          {(markers === 'baked' ? [] : MARKERS.slice(0, 1)).map((m) => (
-            <span key={m.src} aria-hidden="true">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/home/v2/svg/ring.svg"
-                alt=""
-                className="absolute size-[21px] max-lg:size-[2.2%]"
-                style={{
-                  left: PX(m.ring[0]),
-                  top: PY(m.ring[1]),
-                  width: PX(24),
-                  height: 'auto',
-                  aspectRatio: '1',
-                  transform: 'translate(-7.14%, -7.14%)',
-                }}
-              />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/images/home/v2/svg/${m.src}.svg`}
-                alt=""
-                className="absolute"
-                style={{
-                  left: PX(m.stem[0]),
-                  top: PY(m.stem[1]),
-                  height: PY(m.stem[2]),
-                  width: m.src === 'line-a' ? '2px' : '1.5px',
-                }}
-              />
-            </span>
-          ))}
 
           {hotspots.map((spot) => (
             <p

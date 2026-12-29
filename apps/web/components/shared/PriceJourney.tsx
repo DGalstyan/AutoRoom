@@ -108,13 +108,14 @@ export function PriceJourney({
     ? chips.map((chip) => ({
         label: localizeText(chip.label, locale),
         note: localizeText(chip.note, locale),
+        amount: chip.amount,
       }))
-    : t.defaultSteps.map((label) => ({ label, note: '' }));
+    : t.defaultSteps.map((label) => ({ label, note: '', amount: 0 }));
   const finalValue = hasChips ? displayedTotal : estFinal;
 
   return (
     <div ref={ref} className="flex flex-col gap-8 lg:gap-16">
-      <h2 className="type-h2 text-neutral-900">{t.heading}</h2>
+      <h2 className="type-h2 text-center text-neutral-900">{t.heading}</h2>
 
       <div className="flex flex-col gap-8 lg:flex-row lg:items-stretch lg:gap-12">
         <div className="flex flex-col justify-between gap-3 lg:flex-[715] lg:gap-[45px]">
@@ -146,6 +147,11 @@ export function PriceJourney({
                     </p>
                     {note && <p className="text-[12px] leading-4 text-neutral-700">{note}</p>}
                   </div>
+                  {row.amount > 0 && (
+                    <p className="shrink-0 text-[16px] font-bold leading-6 tabular-nums text-neutral-900">
+                      {formatUsdTight(row.amount)}
+                    </p>
+                  )}
                 </div>
               );
             })}

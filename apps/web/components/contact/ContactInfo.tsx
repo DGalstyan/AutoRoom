@@ -5,9 +5,8 @@ import { getServerMessages } from '@/lib/i18n';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
 
 const SOCIAL_LABELS = [
-  // Figma's order (Instagram, Pinterest, Facebook, Youtube, Linkedin); TikTok follows if it is set.
+  // Figma's order (Instagram, Facebook, Youtube, Linkedin); TikTok follows if it is set.
   { key: 'instagram', name: 'Instagram' },
-  { key: 'pinterest', name: 'Pinterest' },
   { key: 'facebook', name: 'Facebook' },
   { key: 'youtube', name: 'Youtube' },
   { key: 'linkedin', name: 'Linkedin' },
@@ -22,7 +21,7 @@ const SOCIAL_LABELS = [
  * replaced with the real admin-managed `getContacts()` data (same source
  * Footer uses), same "render nothing until a field is filled in" contract.
  *
- * Figma's list is Instagram, Pinterest, Facebook, Youtube, Linkedin; each one shows as
+ * The list is Instagram, Facebook, Youtube, Linkedin; each one shows as
  * soon as its URL is saved under Settings → Contacts in the admin (blank hides it).
  *
  * The spec additionally calls for direct WhatsApp/Viber/Telegram chat

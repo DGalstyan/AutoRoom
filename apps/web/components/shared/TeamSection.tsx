@@ -23,7 +23,7 @@ export async function TeamSection({ members }: { members: TeamMember[] }) {
 
   return (
     <div>
-      <h2 className="type-h2 text-neutral-800">{messages.about.team.heading}</h2>
+      <h2 className="type-h2 text-center text-neutral-800">{messages.about.team.heading}</h2>
       <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-6 lg:mt-16 lg:grid-cols-4 lg:gap-x-3 lg:gap-y-6">
         {members.map((member, index) => (
           <Reveal key={member.id} delayMs={(index % 4) * 100}>

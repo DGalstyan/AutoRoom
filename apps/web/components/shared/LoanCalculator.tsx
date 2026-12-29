@@ -58,7 +58,7 @@ export function LoanCalculator({
 
   return (
     <div id="loan-calculator" className="flex flex-col gap-8 lg:gap-16">
-      <h2 className="type-h2 text-neutral-900">{t.heading}</h2>
+      <h2 className="type-h2 text-center text-neutral-900">{t.heading}</h2>
 
       {/* Figma 442:9210: a 676px column (input card + three rows) and a 589px result card. */}
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -81,7 +81,7 @@ export function LoanCalculator({
                   event.currentTarget.select();
                 }}
                 onChange={(event) => {
-                  const digits = event.target.value.replace(/\D/g, '').slice(0, 9);
+                  const digits = toDigits(event.target.value);
                   setPriceDraft(digits);
                   const next = digits === '' ? 0 : Number(digits);
                   setPrice(next);
@@ -109,7 +109,7 @@ export function LoanCalculator({
                 event.currentTarget.select();
               }}
               onChange={(event) => {
-                const digits = event.target.value.replace(/\D/g, '').slice(0, 9);
+                const digits = toDigits(event.target.value);
                 setDraft(digits);
                 setDownPayment(digits === '' ? 0 : Number(digits));
               }}
@@ -179,12 +179,22 @@ export function LoanCalculator({
             />
           </div>
           {disclaimer && (
-            <p className="max-w-2xl text-[12px] leading-4 text-neutral-700">{disclaimer}</p>
+            <p className="max-w-2xl text-[12px] leading-4 text-neutral-700 sm:pr-[200px] lg:pr-[270px]">
+              {disclaimer}
+            </p>
           )}
         </div>
       </div>
     </div>
   );
+}
+
+/** Digits only, without the leading zeros a "0" already in the field would leave. */
+function toDigits(raw: string): string {
+  return raw
+    .replace(/\D/g, '')
+    .replace(/^0+(?=\d)/, '')
+    .slice(0, 9);
 }
 
 /** One term/rate row — a white 12px-corner strip, label left, bold value from x=353 (Figma 442:9239). */

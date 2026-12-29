@@ -138,8 +138,7 @@ const contactsSocial = z.object({
   instagram: socialProfileUrl(/(^|\.)instagram\.com$/i, 'Instagram'),
   tiktok: socialProfileUrl(/(^|\.)tiktok\.com$/i, 'TikTok'),
   linkedin: socialProfileUrl(/(^|\.)linkedin\.com$/i, 'LinkedIn'),
-  // Added after launch: rows saved earlier lack these keys, so a missing one reads as "not set".
-  pinterest: socialProfileUrl(/(^|\.)pinterest\.[a-z.]+$/i, 'Pinterest').default(null),
+  // Added after launch: rows saved earlier lack this key, so a missing one reads as "not set".
   youtube: socialProfileUrl(/(^|\.)(youtube\.com|youtu\.be)$/i, 'YouTube').default(null),
 });
 
@@ -364,7 +363,6 @@ export const SETTINGS = {
       instagram: null,
       tiktok: null,
       linkedin: null,
-      pinterest: null,
       youtube: null,
     },
   }),

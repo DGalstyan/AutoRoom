@@ -42,7 +42,6 @@ describe('social links and lead email', () => {
       ['facebook', 'https://facebook.com'],
       ['tiktok', 'https://www.tiktok.com/'],
       ['linkedin', 'https://www.linkedin.com'],
-      ['pinterest', 'https://www.pinterest.com/'],
       ['youtube', 'https://www.youtube.com'],
     ] as const) {
       expect((await put({ [key]: url })).status).toBe(400);
@@ -57,7 +56,6 @@ describe('social links and lead email', () => {
       facebook: 'https://www.facebook.com/autoroom.am',
       tiktok: 'https://www.tiktok.com/@autoroom.am',
       linkedin: 'https://www.linkedin.com/company/autoroom',
-      pinterest: 'https://www.pinterest.com/autoroomam/',
       youtube: 'https://www.youtube.com/@autoroomam',
     });
     expect(res.status).toBe(200);

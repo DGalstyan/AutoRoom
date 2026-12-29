@@ -55,6 +55,5 @@ export async function searchCarsToCompare(
   return items
     .filter((car) => car.id !== excludeCarId)
     .filter((car) => `${car.make} ${car.model}`.toLowerCase().includes(trimmed))
-    .slice(0, 8)
     .map(toResult);
 }

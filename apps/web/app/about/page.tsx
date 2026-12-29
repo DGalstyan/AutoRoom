@@ -51,7 +51,7 @@ export default async function AboutPage() {
       {/* Figma 523:5685: a full-width white band straight under the black one. */}
       <section className="bg-white py-16 lg:py-[100px]">
         <div className={COLUMN}>
-          <h2 className="type-h2 text-ink">{messages.about.whyChooseUs.heading}</h2>
+          <h2 className="type-h2 text-center text-ink">{messages.about.whyChooseUs.heading}</h2>
           <div className="mt-8 lg:mt-9">
             <ExplodedCar
               labels={messages.about.whyChooseUs.callouts}

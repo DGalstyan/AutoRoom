@@ -210,7 +210,7 @@ export function CarDetailHero({
             </div>
           )}
 
-          <BuyWithLoan banks={banks} car={carContext} />
+          {car.origin !== 'USA' && <BuyWithLoan banks={banks} car={carContext} />}
 
           {/* Figma 492:9897: a gold «Համեմատել այլ մոդելի հետ» pill centred under the banks (on every car page, so the comparison is reachable) — opens the compare picker with this car as the first pick. */}
           <button

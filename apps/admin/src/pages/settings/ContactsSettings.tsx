@@ -127,20 +127,18 @@ export function ContactsSettings({
         onReset={social.reset}
       >
         <Stack spacing={2.5}>
-          {(['instagram', 'pinterest', 'facebook', 'youtube', 'linkedin', 'tiktok'] as const).map(
-            (network) => (
-              <TextField
-                key={network}
-                label={LABELS[network]}
-                value={social.value![network] ?? ''}
-                onChange={(event) => social.patch({ [network]: event.target.value || null })}
-                error={Boolean(social.fieldErrors[network])}
-                helperText={social.fieldErrors[network]}
-                disabled={readOnly}
-                fullWidth
-              />
-            ),
-          )}
+          {(['instagram', 'facebook', 'youtube', 'linkedin', 'tiktok'] as const).map((network) => (
+            <TextField
+              key={network}
+              label={LABELS[network]}
+              value={social.value![network] ?? ''}
+              onChange={(event) => social.patch({ [network]: event.target.value || null })}
+              error={Boolean(social.fieldErrors[network])}
+              helperText={social.fieldErrors[network]}
+              disabled={readOnly}
+              fullWidth
+            />
+          ))}
         </Stack>
       </SectionCard>
 
@@ -206,7 +204,6 @@ const LABELS: Record<string, string> = {
   instagram: 'Instagram',
   tiktok: 'TikTok',
   linkedin: 'LinkedIn',
-  pinterest: 'Pinterest',
   youtube: 'YouTube',
   whatsapp: 'WhatsApp',
   viber: 'Viber',

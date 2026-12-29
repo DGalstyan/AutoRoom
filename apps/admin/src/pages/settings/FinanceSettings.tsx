@@ -1,3 +1,4 @@
+import { NumberField } from '@/components/NumberField';
 import type { SettingRecord } from '@autoroom/api/client';
 import {
   Button,
@@ -63,21 +64,19 @@ export function FinanceSettings({
       >
         <Stack spacing={2.5}>
           <Stack direction="row" spacing={2}>
-            <TextField
+            <NumberField
               label="Term (months)"
-              type="number"
               value={v.termMonths}
-              onChange={(event) => finance.patch({ termMonths: Number(event.target.value) })}
+              onValueChange={(raw) => finance.patch({ termMonths: Number(raw) })}
               error={Boolean(finance.fieldErrors.termMonths)}
               helperText={finance.fieldErrors.termMonths}
               disabled={readOnly}
               fullWidth
             />
-            <TextField
+            <NumberField
               label="USD → AMD rate"
-              type="number"
               value={v.usdToAmd}
-              onChange={(event) => finance.patch({ usdToAmd: Number(event.target.value) })}
+              onValueChange={(raw) => finance.patch({ usdToAmd: Number(raw) })}
               error={Boolean(finance.fieldErrors.usdToAmd)}
               helperText={finance.fieldErrors.usdToAmd}
               disabled={readOnly}
@@ -86,31 +85,28 @@ export function FinanceSettings({
           </Stack>
 
           <Stack direction="row" spacing={2}>
-            <TextField
+            <NumberField
               label="Nominal rate (%)"
-              type="number"
               value={v.nominalRate}
-              onChange={(event) => finance.patch({ nominalRate: Number(event.target.value) })}
+              onValueChange={(raw) => finance.patch({ nominalRate: Number(raw) })}
               error={Boolean(finance.fieldErrors.nominalRate)}
               helperText={finance.fieldErrors.nominalRate}
               disabled={readOnly}
               fullWidth
             />
-            <TextField
+            <NumberField
               label="Effective rate min (%)"
-              type="number"
               value={v.effectiveRateMin}
-              onChange={(event) => finance.patch({ effectiveRateMin: Number(event.target.value) })}
+              onValueChange={(raw) => finance.patch({ effectiveRateMin: Number(raw) })}
               error={Boolean(finance.fieldErrors.effectiveRateMin)}
               helperText={finance.fieldErrors.effectiveRateMin}
               disabled={readOnly}
               fullWidth
             />
-            <TextField
+            <NumberField
               label="Effective rate max (%)"
-              type="number"
               value={v.effectiveRateMax}
-              onChange={(event) => finance.patch({ effectiveRateMax: Number(event.target.value) })}
+              onValueChange={(raw) => finance.patch({ effectiveRateMax: Number(raw) })}
               error={Boolean(finance.fieldErrors.effectiveRateMax)}
               helperText={finance.fieldErrors.effectiveRateMax}
               disabled={readOnly}
@@ -119,37 +115,28 @@ export function FinanceSettings({
           </Stack>
 
           <Stack direction="row" spacing={2}>
-            <TextField
+            <NumberField
               label="Min down payment (%)"
-              type="number"
               value={Math.round(v.minDownPaymentRatio * 100)}
-              onChange={(event) =>
-                finance.patch({ minDownPaymentRatio: Number(event.target.value) / 100 })
-              }
+              onValueChange={(raw) => finance.patch({ minDownPaymentRatio: Number(raw) / 100 })}
               error={Boolean(finance.fieldErrors.minDownPaymentRatio)}
               helperText={finance.fieldErrors.minDownPaymentRatio}
               disabled={readOnly}
               fullWidth
             />
-            <TextField
+            <NumberField
               label="Default down payment (%)"
-              type="number"
               value={Math.round(v.defaultDownPaymentRatio * 100)}
-              onChange={(event) =>
-                finance.patch({ defaultDownPaymentRatio: Number(event.target.value) / 100 })
-              }
+              onValueChange={(raw) => finance.patch({ defaultDownPaymentRatio: Number(raw) / 100 })}
               error={Boolean(finance.fieldErrors.defaultDownPaymentRatio)}
               helperText={finance.fieldErrors.defaultDownPaymentRatio}
               disabled={readOnly}
               fullWidth
             />
-            <TextField
+            <NumberField
               label="Max down payment (%)"
-              type="number"
               value={Math.round(v.maxDownPaymentRatio * 100)}
-              onChange={(event) =>
-                finance.patch({ maxDownPaymentRatio: Number(event.target.value) / 100 })
-              }
+              onValueChange={(raw) => finance.patch({ maxDownPaymentRatio: Number(raw) / 100 })}
               error={Boolean(finance.fieldErrors.maxDownPaymentRatio)}
               helperText={finance.fieldErrors.maxDownPaymentRatio}
               disabled={readOnly}
@@ -222,11 +209,10 @@ export function FinanceSettings({
       >
         <Stack spacing={2.5}>
           <Stack direction="row" spacing={2}>
-            <TextField
+            <NumberField
               label="USD → AMD rate (customs)"
-              type="number"
-              value={c.usdToAmd ?? ''}
-              onChange={(event) => customs.patch({ usdToAmd: num(event.target.value) })}
+              value={c.usdToAmd}
+              onValueChange={(raw) => customs.patch({ usdToAmd: num(raw) })}
               error={Boolean(customs.fieldErrors.usdToAmd)}
               helperText={customs.fieldErrors.usdToAmd ?? 'Blank = use the loan calculator rate.'}
               disabled={readOnly}
@@ -254,21 +240,19 @@ export function FinanceSettings({
             fullWidth
           />
           <Stack direction="row" spacing={2}>
-            <TextField
+            <NumberField
               label="Customs duty (%)"
-              type="number"
-              value={c.dutyPercent ?? ''}
-              onChange={(event) => customs.patch({ dutyPercent: num(event.target.value) })}
+              value={c.dutyPercent}
+              onValueChange={(raw) => customs.patch({ dutyPercent: num(raw) })}
               error={Boolean(customs.fieldErrors.dutyPercent)}
               helperText={customs.fieldErrors.dutyPercent}
               disabled={readOnly}
               fullWidth
             />
-            <TextField
+            <NumberField
               label="VAT (%)"
-              type="number"
-              value={c.vatPercent ?? ''}
-              onChange={(event) => customs.patch({ vatPercent: num(event.target.value) })}
+              value={c.vatPercent}
+              onValueChange={(raw) => customs.patch({ vatPercent: num(raw) })}
               error={Boolean(customs.fieldErrors.vatPercent)}
               helperText={customs.fieldErrors.vatPercent}
               disabled={readOnly}
@@ -277,14 +261,13 @@ export function FinanceSettings({
           </Stack>
           <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: 'wrap' }}>
             {AGES.map(([key, label]) => (
-              <TextField
+              <NumberField
                 key={key}
                 label={`Excise, AMD per cm³ — ${label}`}
-                type="number"
-                value={c.exciseAmdPerCm3[key] ?? ''}
-                onChange={(event) =>
+                value={c.exciseAmdPerCm3[key]}
+                onValueChange={(raw) =>
                   customs.patch({
-                    exciseAmdPerCm3: { ...c.exciseAmdPerCm3, [key]: num(event.target.value) },
+                    exciseAmdPerCm3: { ...c.exciseAmdPerCm3, [key]: num(raw) },
                   })
                 }
                 error={Boolean(customs.fieldErrors[`exciseAmdPerCm3.${key}`])}
@@ -325,14 +308,13 @@ export function FinanceSettings({
           </Typography>
           {k_tiers.map((tier, index) => (
             <Stack key={index} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
-              <TextField
+              <NumberField
                 label="Up to, USD"
-                type="number"
-                value={tier.upToUsd ?? ''}
-                onChange={(event) =>
+                value={tier.upToUsd}
+                onValueChange={(raw) =>
                   costs.patch({
                     auctionFeeTiers: k_tiers.map((entry, i) =>
-                      i === index ? { ...entry, upToUsd: num(event.target.value) } : entry,
+                      i === index ? { ...entry, upToUsd: num(raw) } : entry,
                     ),
                   })
                 }
@@ -341,14 +323,13 @@ export function FinanceSettings({
                 disabled={readOnly}
                 fullWidth
               />
-              <TextField
+              <NumberField
                 label="Fee, USD"
-                type="number"
                 value={tier.feeUsd}
-                onChange={(event) =>
+                onValueChange={(raw) =>
                   costs.patch({
                     auctionFeeTiers: k_tiers.map((entry, i) =>
-                      i === index ? { ...entry, feeUsd: Number(event.target.value) } : entry,
+                      i === index ? { ...entry, feeUsd: Number(raw) } : entry,
                     ),
                   })
                 }
@@ -387,14 +368,13 @@ export function FinanceSettings({
           <Typography variant="subtitle2">Transportation to the port, USD</Typography>
           <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 2 }}>
             {VEHICLE_TYPES.map(([key, label]) => (
-              <TextField
+              <NumberField
                 key={key}
                 label={label}
-                type="number"
-                value={k.transportUsd[key] ?? ''}
-                onChange={(event) =>
+                value={k.transportUsd[key]}
+                onValueChange={(raw) =>
                   costs.patch({
-                    transportUsd: { ...k.transportUsd, [key]: num(event.target.value) },
+                    transportUsd: { ...k.transportUsd, [key]: num(raw) },
                   })
                 }
                 error={Boolean(costs.fieldErrors[`transportUsd.${key}`])}
@@ -406,31 +386,28 @@ export function FinanceSettings({
           </Stack>
 
           <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', gap: 2 }}>
-            <TextField
+            <NumberField
               label="Insurance, % of car price"
-              type="number"
-              value={k.insurancePercent ?? ''}
-              onChange={(event) => costs.patch({ insurancePercent: num(event.target.value) })}
+              value={k.insurancePercent}
+              onValueChange={(raw) => costs.patch({ insurancePercent: num(raw) })}
               error={Boolean(costs.fieldErrors.insurancePercent)}
               helperText={costs.fieldErrors.insurancePercent}
               disabled={readOnly}
               sx={{ flex: '1 1 180px' }}
             />
-            <TextField
+            <NumberField
               label="Service fee, USD"
-              type="number"
-              value={k.serviceFeeUsd ?? ''}
-              onChange={(event) => costs.patch({ serviceFeeUsd: num(event.target.value) })}
+              value={k.serviceFeeUsd}
+              onValueChange={(raw) => costs.patch({ serviceFeeUsd: num(raw) })}
               error={Boolean(costs.fieldErrors.serviceFeeUsd)}
               helperText={costs.fieldErrors.serviceFeeUsd}
               disabled={readOnly}
               sx={{ flex: '1 1 180px' }}
             />
-            <TextField
+            <NumberField
               label="Broker fee, USD"
-              type="number"
-              value={k.brokerFeeUsd ?? ''}
-              onChange={(event) => costs.patch({ brokerFeeUsd: num(event.target.value) })}
+              value={k.brokerFeeUsd}
+              onValueChange={(raw) => costs.patch({ brokerFeeUsd: num(raw) })}
               error={Boolean(costs.fieldErrors.brokerFeeUsd)}
               helperText={costs.fieldErrors.brokerFeeUsd}
               disabled={readOnly}

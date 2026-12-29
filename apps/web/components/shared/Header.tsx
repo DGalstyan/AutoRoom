@@ -28,7 +28,6 @@ const MENU_LINKS = [
   NAV_LINKS[0],
   { key: 'chinaMachinery' as const, href: '/china/machinery' },
   ...NAV_LINKS.slice(1, -1),
-  { key: 'machinery' as const, href: '/machinery' },
   { key: 'blog' as const, href: '/blog' },
   ...NAV_LINKS.slice(-1),
 ];
